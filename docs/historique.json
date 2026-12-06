@@ -65867,7 +65867,10 @@
    "premiere_vue": "2026-12-06",
    "prix_max_conseille": 15500,
    "score": 74,
-   "derniere_vue": "2026-12-06"
+   "derniere_vue": "2026-12-06",
+   "vendu": false,
+   "prix_adjuge": null,
+   "adjuge_le": "2026-12-06"
   },
   "interencheres:90366031": {
    "id": "interencheres:90366031",
