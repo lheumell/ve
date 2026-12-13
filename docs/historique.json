@@ -1,5 +1,5 @@
 {
- "genere_le": "2026-12-12T09:07:51+01:00",
+ "genere_le": "2026-12-13T09:07:42+01:00",
  "lots": {
   "vpauto:VS00019MV2602343": {
    "id": "vpauto:VS00019MV2602343",
@@ -65405,7 +65405,7 @@
    "premiere_vue": "2026-12-10",
    "prix_max_conseille": 17700,
    "score": 27,
-   "derniere_vue": "2026-12-12"
+   "derniere_vue": "2026-12-13"
   },
   "interencheres:90253687": {
    "id": "interencheres:90253687",
@@ -70774,7 +70774,7 @@
    "premiere_vue": "2026-12-10",
    "prix_max_conseille": 17700,
    "score": 29,
-   "derniere_vue": "2026-12-12"
+   "derniere_vue": "2026-12-13"
   },
   "vpauto:VS00083MV2613292": {
    "id": "vpauto:VS00083MV2613292",
@@ -70802,7 +70802,7 @@
    "premiere_vue": "2026-12-10",
    "prix_max_conseille": 17700,
    "score": 34,
-   "derniere_vue": "2026-12-12"
+   "derniere_vue": "2026-12-13"
   },
   "vpauto:VS00070MV2617801": {
    "id": "vpauto:VS00070MV2617801",
@@ -70830,7 +70830,7 @@
    "premiere_vue": "2026-12-10",
    "prix_max_conseille": 17700,
    "score": 35,
-   "derniere_vue": "2026-12-12"
+   "derniere_vue": "2026-12-13"
   },
   "vpauto:VS00070MV2617760": {
    "id": "vpauto:VS00070MV2617760",
@@ -70858,7 +70858,7 @@
    "premiere_vue": "2026-12-10",
    "prix_max_conseille": 17700,
    "score": 37,
-   "derniere_vue": "2026-12-12"
+   "derniere_vue": "2026-12-13"
   },
   "vpauto:VS00070MV2612510": {
    "id": "vpauto:VS00070MV2612510",
@@ -70886,7 +70886,7 @@
    "premiere_vue": "2026-12-10",
    "prix_max_conseille": 17700,
    "score": 30,
-   "derniere_vue": "2026-12-12"
+   "derniere_vue": "2026-12-13"
   },
   "vpauto:VS00070MV2615017": {
    "id": "vpauto:VS00070MV2615017",
@@ -70916,7 +70916,7 @@
    "prix_change_le": "2026-12-10",
    "prix_max_conseille": 17700,
    "score": 35,
-   "derniere_vue": "2026-12-12"
+   "derniere_vue": "2026-12-13"
   },
   "vpauto:VS00070MV2623685": {
    "id": "vpauto:VS00070MV2623685",
@@ -70946,7 +70946,7 @@
    "prix_change_le": "2026-12-10",
    "prix_max_conseille": 17700,
    "score": 36,
-   "derniere_vue": "2026-12-12"
+   "derniere_vue": "2026-12-13"
   },
   "vpauto:VS00070MV2617753": {
    "id": "vpauto:VS00070MV2617753",
@@ -70976,7 +70976,7 @@
    "prix_change_le": "2026-12-10",
    "prix_max_conseille": 17700,
    "score": 40,
-   "derniere_vue": "2026-12-12"
+   "derniere_vue": "2026-12-13"
   },
   "vpauto:VS00083MV2612500": {
    "id": "vpauto:VS00083MV2612500",
@@ -71004,7 +71004,7 @@
    "premiere_vue": "2026-12-10",
    "prix_max_conseille": 17700,
    "score": 17,
-   "derniere_vue": "2026-12-12"
+   "derniere_vue": "2026-12-13"
   },
   "vpauto:VS00083MV2619576": {
    "id": "vpauto:VS00083MV2619576",
@@ -71014,9 +71014,9 @@
    "image": "https://fs.vpauto.net/pub/b908873d-7958-4454-8150-962270562554",
    "annee": 2024,
    "km": 13105,
-   "prix": 1400,
-   "prix_type": "prix affiché",
-   "mise_a_prix": null,
+   "prix": null,
+   "prix_type": null,
+   "mise_a_prix": 1400,
    "frais_inclus": true,
    "kwh": null,
    "soh": null,
@@ -71024,17 +71024,17 @@
    "dept": "76",
    "date_vente": "2026-12-12",
    "heure_vente": "09:00",
-   "frais_estimes": 285,
-   "cout_estime": 1685,
+   "frais_estimes": null,
+   "cout_estime": null,
    "frais_detail": "frais de vente inclus + 285 €",
    "frais_source": "site",
-   "texte": "SILENCE N° 5 Rouen SILENCE S01+ 2024 - 13105 Km Enchère en cours 1400€ (Frais de vente inclus)",
+   "texte": "SILENCE N° 5 Rouen Adjugé 1500 € (Frais de vente inclus) SILENCE S01+ 2024 - 13105 Km Mise à prix 1400€",
    "premiere_vue": "2026-12-10",
    "prix_precedent": 1300,
    "prix_change_le": "2026-12-12",
    "prix_max_conseille": 17700,
-   "score": 78,
-   "derniere_vue": "2026-12-12"
+   "score": 38,
+   "derniere_vue": "2026-12-13"
   },
   "vpauto:VS00070MV2620441": {
    "id": "vpauto:VS00070MV2620441",
@@ -71062,7 +71062,7 @@
    "premiere_vue": "2026-12-10",
    "prix_max_conseille": 17700,
    "score": 21,
-   "derniere_vue": "2026-12-12"
+   "derniere_vue": "2026-12-13"
   },
   "vpauto:VS00070MV2617626": {
    "id": "vpauto:VS00070MV2617626",
@@ -71090,7 +71090,7 @@
    "premiere_vue": "2026-12-10",
    "prix_max_conseille": 17700,
    "score": 34,
-   "derniere_vue": "2026-12-12"
+   "derniere_vue": "2026-12-13"
   },
   "vpauto:VS00070MV2607930": {
    "id": "vpauto:VS00070MV2607930",
@@ -71120,7 +71120,7 @@
    "prix_change_le": "2026-12-10",
    "prix_max_conseille": 17700,
    "score": 35,
-   "derniere_vue": "2026-12-12"
+   "derniere_vue": "2026-12-13"
   },
   "vpauto:VS00070MV2615000": {
    "id": "vpauto:VS00070MV2615000",
@@ -71150,7 +71150,7 @@
    "prix_change_le": "2026-12-10",
    "prix_max_conseille": 17700,
    "score": 30,
-   "derniere_vue": "2026-12-12"
+   "derniere_vue": "2026-12-13"
   },
   "vpauto:VS00083MV2606560": {
    "id": "vpauto:VS00083MV2606560",
@@ -71178,7 +71178,7 @@
    "premiere_vue": "2026-12-12",
    "prix_max_conseille": 17700,
    "score": 31,
-   "derniere_vue": "2026-12-12"
+   "derniere_vue": "2026-12-13"
   },
   "vpauto:VS00070MV2613573": {
    "id": "vpauto:VS00070MV2613573",
@@ -71206,7 +71206,7 @@
    "premiere_vue": "2026-12-10",
    "prix_max_conseille": 17700,
    "score": 29,
-   "derniere_vue": "2026-12-12"
+   "derniere_vue": "2026-12-13"
   },
   "interencheres:90393026": {
    "id": "interencheres:90393026",
@@ -71374,7 +71374,7 @@
    "premiere_vue": "2026-12-12",
    "prix_max_conseille": 15500,
    "score": 27,
-   "derniere_vue": "2026-12-12"
+   "derniere_vue": "2026-12-13"
   },
   "interencheres:90446317": {
    "id": "interencheres:90446317",
@@ -71402,7 +71402,7 @@
    "premiere_vue": "2026-12-12",
    "prix_max_conseille": 15500,
    "score": 34,
-   "derniere_vue": "2026-12-12"
+   "derniere_vue": "2026-12-13"
   },
   "vpauto:VS00087MV2624601": {
    "id": "vpauto:VS00087MV2624601",
@@ -73345,6 +73345,91 @@
    "prix_max_conseille": 15500,
    "score": 28,
    "derniere_vue": "2026-12-12",
+   "retire": true
+  },
+  "alcopa:1158223": {
+   "id": "alcopa:1158223",
+   "site": "alcopa",
+   "url": "https://www.alcopa-auction.fr/voiture-occasion/renault/zoe-life-1158223",
+   "titre": "RENAULT | ZOE",
+   "image": "https://photos.static.alcopa-auction.net/photos/2611/26112500434/internalCropped/RENAULT_ZOE_a37cc39ecd93339ffaafb07e.jpg",
+   "annee": 2015,
+   "km": 77703,
+   "prix": null,
+   "prix_type": null,
+   "mise_a_prix": 3600,
+   "frais_inclus": true,
+   "kwh": null,
+   "soh": 86.0,
+   "ville": null,
+   "dept": null,
+   "date_vente": "2026-12-13",
+   "heure_vente": null,
+   "frais_estimes": null,
+   "cout_estime": null,
+   "frais_detail": "frais de vente inclus + 185 €",
+   "frais_source": "site",
+   "texte": "RENAULT | ZOE ZOE LIFE EL 1ère mise : 2015 77 703 km Boîte Automatique Beauvais Mise à prix : 3 600 € Frais inclus Lot n° 3005 13/12/2026 0j 12h 55m 22s Garantie Certificat batterie 86%",
+   "premiere_vue": "2026-12-12",
+   "prix_max_conseille": 17800,
+   "score": 24,
+   "derniere_vue": "2026-12-13"
+  },
+  "alcopa:1144510": {
+   "id": "alcopa:1144510",
+   "site": "alcopa",
+   "url": "https://www.alcopa-auction.fr/voiture-occasion/smart/fortwo-coupe-82-ch-prime-1144510",
+   "titre": "SMART | EQ FORTWO COUPE",
+   "image": "https://photos.static.alcopa-auction.net/photos/2610/26103000521/internalCropped/SMART_FORTWO_COUPE_EQ_ba393c9b8cf861416f4db0e9.jpg",
+   "annee": 2023,
+   "km": 26937,
+   "prix": null,
+   "prix_type": null,
+   "mise_a_prix": 11400,
+   "frais_inclus": true,
+   "kwh": null,
+   "soh": null,
+   "ville": null,
+   "dept": null,
+   "date_vente": "2026-12-13",
+   "heure_vente": null,
+   "frais_estimes": null,
+   "cout_estime": null,
+   "frais_detail": "frais de vente inclus + 185 €",
+   "frais_source": "site",
+   "texte": "SMART | EQ FORTWO COUPE FORTWO COUPÉ 82 CH PRIME EL 1ère mise : 2023 26 937 km Boîte Automatique Châtellerault Mise à prix : 11 400 € Frais inclus Lot n° 3002 13/12/2026 0j 12h 55m 13s Garantie",
+   "premiere_vue": "2026-12-12",
+   "prix_max_conseille": 17800,
+   "score": 36,
+   "derniere_vue": "2026-12-13"
+  },
+  "interencheres:89952615": {
+   "id": "interencheres:89952615",
+   "site": "interencheres",
+   "url": "https://www.interencheres.com/vehicules/vente-exceptionnelle-de-40-vehicules-de-prestige-692998/lot-89952615.html",
+   "titre": "VP AUDI E-TRON SPORTBACK 505ch 95KWH S EXTENDED QUATTRO - Dm…",
+   "image": null,
+   "annee": 2022,
+   "km": null,
+   "prix": 35000,
+   "prix_type": "estimation haute",
+   "mise_a_prix": null,
+   "frais_inclus": false,
+   "kwh": 95.0,
+   "soh": null,
+   "ville": "Marcq-en-Barœul",
+   "dept": "59",
+   "date_vente": "2026-12-17",
+   "heure_vente": "18:30",
+   "frais_estimes": 5225,
+   "cout_estime": 40225,
+   "frais_detail": "14,4 % (min 360 €) + 185 €",
+   "frais_source": "site",
+   "texte": "VP AUDI E-TRON SPORTBACK 505ch 95KWH S EXTENDED QUATTRO - Dm… VP AUDI E-TRON SPORTBACK 505ch 95KWH S EXTENDED QUATTRO - Dmec : 30/03/2022-18619Kms-19CV-Carrosserie : CI-Energie : EL-Couleur : NOIR-TVA récupérable-Equipements : 5 PLACES/5 PORTES/AIRBAGS LATERAUX/ABS/AUTO RADIO/BLUETOOTH/BOITE AUTO/CAMERA AVANT/CLIMATISATION BIZONE/COFFRE ELECTRIQUE/CAMERA DE RECUL/DIRECTION ASSISTEE/DETECTEUR LUMINOSITE PLUIE/DETECTEUR LUMINOSITE/ESP/FERMETURE CENTRALISEE/GPS/JANTES ALU 22 POUCES//PALETTE AU VOLA",
+   "premiere_vue": "2026-11-24",
+   "prix_max_conseille": 15500,
+   "score": 22,
+   "derniere_vue": "2026-12-13",
    "retire": true
   }
  }
