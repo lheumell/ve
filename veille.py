@@ -12,7 +12,7 @@ Tous les prix comparés sont des COÛTS TOTAUX : frais de vente et de dossier co
 """
 import argparse, collections, datetime as dt, html, http.cookiejar, json, math, pathlib, re, statistics, sys, time, urllib.request
 
-from modeles import PAS_UNE_VOITURE, identifier, norm
+from modeles import MODELES, PAS_UNE_VOITURE, identifier, norm
 
 ICI = pathlib.Path(__file__).resolve().parent
 DONNEES = ICI / "docs" / "voitures.json"
@@ -485,7 +485,8 @@ def main():
     lignes = [json.dumps({k: v for k, v in l.items() if v not in (None, False, "") and k not in (inutiles if l["statut"] == "à venir" else inutiles | {"img", "n"})}, ensure_ascii=False, separators=(",", ":"))
               for l in sorted(lots.values(), key=lambda l: l["id"])]
     tete = json.dumps({"maj": base.get("maj") if a.hors_ligne else dt.datetime.now().astimezone().isoformat(timespec="minutes"),
-                       "recherche": r}, ensure_ascii=False)
+                       "recherche": r, "effets": [round(c, 5) for c in coefs],      # la page estime elle-même les annonces saisies
+                       "motifs": [[nom, m.pattern, [[v.pattern, k] for v, k in versions]] for nom, m, versions in MODELES]}, ensure_ascii=False)
     provisoire = DONNEES.with_suffix(".tmp")     # écrit à côté puis renomme : jamais de fichier à moitié écrit
     provisoire.write_text(tete[:-1] + ',\n"lots":[\n' + ",\n".join(lignes) + "\n]}\n", encoding="utf-8")
     provisoire.replace(DONNEES)

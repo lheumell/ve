@@ -51,6 +51,9 @@ th{text-align:left;font-weight:500;color:var(--gris);font-size:13px}td,th{paddin
 .faits{margin:5px 0;font-size:15px}
 .plafond{border-left:1px solid var(--trait);padding-left:16px}
 .plafond .prix{font-size:22px}
+.bouton{display:inline-block;border:0;border-radius:8px;background:var(--bleu);color:#fff;padding:8px 14px;font-weight:600;text-decoration:none;cursor:pointer}
+details{margin:14px 0}summary{cursor:pointer;color:var(--bleu)}textarea{width:100%;font:inherit;color:inherit;background:var(--carte);border:1px solid var(--trait);border-radius:8px;padding:8px}
+[hidden]{display:none!important}
 .vide{padding:34px 16px;text-align:center;color:var(--gris)}
 #bulle{position:fixed;z-index:5;pointer-events:none;background:var(--encre);color:var(--carte);font-size:13px;padding:7px 10px;border-radius:8px;max-width:270px}
 footer{margin-top:28px;font-size:13px;color:var(--gris);max-width:75ch}
@@ -73,6 +76,7 @@ footer{margin-top:28px;font-size:13px;color:var(--gris);max-width:75ch}
 <div class="onglets" role="tablist">
   <button role="tab" id="t-marche" aria-controls="vue" aria-selected="true">Prix par modèle</button>
   <button role="tab" id="t-vente" aria-controls="vue" aria-selected="false">En vente maintenant</button>
+  <button role="tab" id="t-annonce" aria-controls="vue" aria-selected="false">Vérifier une annonce</button>
 </div>
 
 <form class="filtres" id="filtres">
@@ -88,10 +92,11 @@ footer{margin-top:28px;font-size:13px;color:var(--gris);max-width:75ch}
 <div id="vue" role="tabpanel"></div>
 
 <footer>
-  <p><b>Tous les prix sont tout compris</b> : enchère, frais de vente et frais de dossier. Il faut ajouter la carte grise et la livraison.
+  <p><b>Les prix des enchères sont tout compris</b> : enchère, frais de vente et frais de dossier. Il faut ajouter la carte grise et la livraison.
   Les voitures accidentées, en panne ou sans clé ne comptent pas dans les moyennes.</p>
   <p><b>Vendu</b> : prix adjugé réel. <b>Estimé</b> : le site ne publie pas le prix final. Il est calculé à partir de la dernière enchère vue,
   avec l’écart habituel constaté entre ce montant et le prix final.</p>
+  <p><b>Prix normal chez un pro</b> : valeur aux enchères plus 8 %. Cet écart vient de 20 Tesla Model 3 relevées le 17 décembre 2026 : c’est un ordre de grandeur pour les autres modèles.</p>
   <p>Aux enchères, la voiture s’achète en l’état et sans essai. Lis toujours le rapport d’expertise et le certificat de batterie.</p>
 </footer>
 </main>
@@ -117,7 +122,7 @@ const TRIS = {
   marche: {moyen:'Prix moyen', budget:'Chances dans mon budget', ventes:'Nombre de ventes', nom:'Nom'},
   vente: {affaire:'Meilleure affaire', date:'Date de vente', cout:'Prix probable', km:'Kilométrage'},
 };
-let LOTS = [], R = {}, F = {}, miens = new Set(), onglet = 'marche', ouvert = null;
+let LOTS = [], MOTIFS = [], EFFETS = [], R = {}, F = {}, miens = new Set(), onglet = 'marche', ouvert = null;
 
 const form = $('#filtres');
 const passe = l => (!F.km_max || (l.km ?? 0) <= F.km_max) && (!F.annee_min || (l.annee ?? 9999) >= F.annee_min)
@@ -165,7 +170,9 @@ function detail(m) {
   for (const l of m.base) (annees[l.annee] ??= []).push(l);
   const affaires = m.ref.filter(l => vendu(l) && l.valeur).map(l => ({l, e:l.cout / l.valeur - 1})).sort((a, b) => a.e - b.e).slice(0, 6);
   const vente = trierVente(m.vente).slice(0, 6);
+  const miennes = carnet.filter(c => c.modele === m.nom);
   return `<div class="detail">
+  ${SITES[m.nom] || miennes.length ? `<p class="petit">Hors enchères : ${[liens(m.nom), miennes.length && `ton carnet : ${eur(moy(miennes.map(c => c.prix)))} en moyenne (${miennes.length})`].filter(Boolean).join(' · ')}</p>` : ''}
   <h2>Prix selon le kilométrage</h2>
   <div class="legende"><span><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="5" fill="var(--bleu)"/></svg>vendu</span>
    <span><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="4" fill="none" stroke="var(--neutre)" stroke-width="2"/></svg>prix final estimé</span>
@@ -238,9 +245,175 @@ function vueVente() {
     + (v.map(carte).join('') || `<div class="liste vide">Rien en ce moment. ${F.miens ? 'Décoche « Mes modèles » ou é' : 'É'}largis un critère pour voir d’autres voitures.</div>`);
 }
 
+// ── Vérifier une annonce hors enchères ──────────────────────────────────────
+// Tout se passe dans le navigateur : rien n'est envoyé ni publié, le carnet reste dans localStorage.
+// Écart entre prix affiché chez un pro et valeur aux enchères (quart, milieu, trois quarts) : mesuré sur 20 Tesla Model 3 le 17/12/2026.
+const REPERE = {bas:1.04, milieu:1.08, haut:1.12};
+const SITES = {                                        // [AutoScout24, La Centrale]
+  'Kia Niro EV':['kia/niro', 'kia-niro'], 'Hyundai Kona':['hyundai/kona', 'hyundai-kona'], 'Hyundai Ioniq 5':['hyundai/ioniq-5', 'hyundai-ioniq+5'],
+  'VW ID.3':['volkswagen/id.3', 'volkswagen-id.3'], 'VW ID.4':['volkswagen/id.4', 'volkswagen-id.4'], 'VW ID.5':['volkswagen/id-5', 'volkswagen-id.5'],
+  'Skoda Enyaq':['skoda/enyaq', 'skoda-enyaq'], 'Cupra Born':['cupra/born', 'cupra-born'], 'MG MG4':['mg/mg4', 'mg-mg4'], 'Kia EV6':['kia/ev6', 'kia-ev6'],
+  'Tesla Model 3':['tesla/model-3', 'tesla-model+3'], 'Renault Mégane E-Tech':['renault/megane-e-tech', 'renault-megane'], 'Nissan Ariya':['nissan/ariya', 'nissan-ariya'],
+};
+let A = {vendeur:'pro'}, carnet = stock.lire('voiture.carnet', []);
+
+function liens(nom) {
+  if (!SITES[nom]) return '';
+  const [a, c] = SITES[nom], q = new URLSearchParams({atype:'C', cy:'F', fuel:'E', sort:'price', desc:0});
+  if (F.km_max) q.set('kmto', F.km_max); if (F.annee_min) q.set('fregfrom', F.annee_min); if (F.budget) q.set('priceto', F.budget);
+  const lien = (u, t) => `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`;
+  return `${lien(`https://www.autoscout24.fr/lst/${a}?${q}`, 'AutoScout24')} (avec tes critères) · ${lien(`https://www.lacentrale.fr/voiture-occasion/electrique/modele-${c}.html`, 'La Centrale')} (toutes les électriques)`;
+}
+
+const norme = s => String(s ?? '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[\s|_]+/g, ' ').trim();
+function reconnaitre(titre) {
+  const t = norme(titre), m = MOTIFS.find(m => m.motif.test(t));
+  return m ? [m.nom, m.versions.find(([v]) => v.test(t))?.[1] ?? null] : [null, null];
+}
+
+// même calcul que valeur() dans veille.py
+const traits = (l, jour) => {
+  const [a, m] = l.mec ? l.mec.split('-').map(Number) : [l.annee, 7];
+  return [Math.max(0, +jour.slice(0, 4) + jour.slice(5, 7) / 12 - a - m / 12), l.km / 1e4, Math.log((l.kwh || 50) / 50)];
+};
+function estimer(a) {
+  if (!a.modele || a.km == null || !a.annee) return null;
+  const ref = LOTS.filter(l => l.ref && l.modele === a.modele), x = traits({...a, mec:a.mois ? `${a.annee}-${a.mois}` : a.mec, kwh:a.kwh || quantile(ref.map(l => l.kwh).filter(Boolean).concat(ref.length ? [] : 50), .5)}, isoLocal(new Date())), c = [];
+  for (const r of ref) {
+    const d = traits(r, r.vente || r.vu).map((v, i) => x[i] - v);
+    if (Math.abs(d[0]) > 3.5 || Math.abs(d[1]) > 9) continue;
+    c.push([r.cout * Math.exp(d.reduce((s, v, i) => s + v * EFFETS[i], 0)), (vendu(r) ? 1 : .4) * Math.exp(-Math.abs(d[0]) / 1.5 - Math.abs(d[1]) / 4 - Math.abs(d[2]) * 4)]);
+  }
+  if (c.length < 3) return null;
+  c.sort((a, b) => a[0] - b[0]);
+  const moitie = c.reduce((s, v) => s + v[1], 0) / 2; let cumul = 0;
+  for (const [v, p] of c) if ((cumul += p) >= moitie) return {valeur:Math.round(v / 100) * 100, n:c.length};
+}
+
+// Retrouve prix, km, date… dans ce que le bouton envoie (titre, données structurées, texte) ou dans un texte collé.
+function lireAnnonce(d) {
+  const net = s => String(s ?? '').replace(/[\s  ]+/g, ' '), j = net(d.j), titre = net(d.h || d.t).trim(), tout = [d.t, d.h, d.m, d.x].map(net).join(' \n ');
+  const ent = s => s == null ? null : parseInt(String(s).replace(/\D/g, ''), 10) || null, an = new Date().getFullYear();
+  const entre = (v, a, b) => v >= a && v <= b ? v : null, premier = (re, t, a, b) => { for (const m of t.matchAll(re)) { const v = entre(ent(m[1] ?? m[2]), a, b); if (v) return v; } return null; };
+  const N = '(?<![\\d.,])(\\d{1,3}(?:[ .]\\d{3})+|\\d{4,6})';
+  const prix = entre(Math.round(parseFloat(j.match(/"price"\s*:\s*"?(\d+(?:\.\d+)?)/)?.[1])), 1500, 250000)
+    ?? premier(new RegExp(`€ ?${N}|${N} ?(?:€|euros?\\b)(?! ?(?:\\/|par) ?mois)`, 'gi'), tout, 1500, 250000);
+  const km = entre(ent(j.match(/"mileageFromOdometer"\s*:\s*(?:\{[^}]*?"value"\s*:\s*)?"?([\d .]+)/)?.[1]?.replace(/\.\d{1,2}$/, '')), 1, 500000)
+    ?? premier(new RegExp(`kilom[ée]trage(?: de)? ?:? ?${N} ?km`, 'gi'), tout, 1, 500000) ?? premier(new RegExp(`${N} ?km\\b`, 'gi'), tout, 1000, 500000);
+  let annee = null, mois = null;
+  for (const [t, re, a, m] of [[j, /"(?:dateVehicleFirstRegistered|productionDate|vehicleModelDate)"\s*:\s*"(\d{4})(?:-(\d\d))?/, 1, 2],
+    [tout, /(?:mise en circulation|immatriculation|1[èe]re? m\.?e\.?c)\D{0,25}(?:\d\d\/)?(\d\d)\/(20\d\d)/i, 2, 1], [tout, /(?:^|[^\d\/])(0[1-9]|1[0-2])\/(20[12]\d)\b/, 2, 1],
+    [tout, /ann[ée]e\D{0,12}(20[12]\d)\b/i, 1, 9], [tout, /\b(20[12]\d)\b/, 1, 9]]) {
+    const r = t.match(re); if (r && entre(+r[a], 2009, an)) { annee = +r[a]; mois = entre(+r[m], 1, 12); break; }
+  }
+  let [modele, kwh] = reconnaitre(titre); if (!modele) [modele, kwh] = reconnaitre(net(d.t) + ' ' + net(d.m));
+  if (!modele && !d.t) [modele, kwh] = reconnaitre(tout.slice(0, 600));
+  if (modele && !d.t) kwh = reconnaitre(tout.slice(0, 600))[1] ?? kwh;
+  kwh ??= entre(parseFloat(tout.match(/(\d{2,3}(?:[.,]\d)?) ?kwh/i)?.[1]?.replace(',', '.')), 14, 130);
+  const soh = entre(parseFloat((tout.match(/(?:\bsoh\b|[ée]tat de sant[ée]|certificat batterie)[^\d%]{0,40}(\d{2,3}(?:[.,]\d+)?) ?%/i) ?? tout.match(/(\d{2,3}(?:[.,]\d+)?) ?% ?(?:de )?soh\b/i))?.[1]?.replace(',', '.')), 50, 100);
+  const vendeur = !/professionnel|siret|siren|concession|garage/i.test(tout) && /particulier/i.test(tout) ? 'part' : 'pro';
+  return {url:/^https:\/\//.test(d.u) ? d.u.split(/[?#]/)[0] : null, titre:(d.t ? titre : '').slice(0, 120), modele, prix, km, annee, mois, kwh, soh, vendeur};
+}
+
+function verdict(a) {
+  const e = estimer(a); if (!e) return null;
+  const r = a.prix ? a.prix / e.valeur : null, v = e.valeur;
+  const [mot, ton] = r === null ? ['', ''] : r < .8 ? ['Anormalement bas', 'mal'] : r < REPERE.bas ? ['Bon prix', 'bien'] : r <= REPERE.haut ? ['Prix normal', ''] : ['Cher', 'mal'];
+  return {...e, r, mot, ton, normal:v * REPERE.milieu, viser:a.vendeur === 'part' ? v : v * REPERE.bas};
+}
+
+function blocVerdict() {
+  if (!A.modele || A.km == null || !A.annee) return '<p class="gris">Il manque encore : ' + [!A.modele && 'le modèle', A.km == null && 'le kilométrage', !A.annee && 'l’année'].filter(Boolean).join(', ') + '.</p>';
+  const garder = A.prix ? `<p><button type="button" class="bouton" id="garder">${carnet.some(c => A.url && c.url === A.url) ? 'Mettre à jour dans mon carnet' : 'Garder dans mon carnet'}</button></p>` : '';
+  const v = verdict(A); if (!v) return `<p class="gris">Pas assez de ventes comparables de ${esc(A.modele)} pour donner un avis.</p>${garder}`;
+  const notes = [v.mot === 'Anormalement bas' && 'Très en dessous du marché : accident, batterie louée ou arnaque possibles. Ne verse rien avant d’avoir vu la voiture.',
+    F.budget && A.prix > F.budget && `Au-dessus de ton budget de ${eur(F.budget)}.`, F.km_max && A.km > F.km_max && 'Plus de kilomètres que ton maximum.', F.annee_min && A.annee < F.annee_min && 'Plus ancienne que ton minimum.',
+    A.soh ? A.soh < R.soh_min && `Batterie à ${A.soh} %, sous ton minimum de ${R.soh_min} %.` : 'État de la batterie absent de l’annonce : demande le certificat (SoH).',
+    A.vendeur === 'part' && 'Chez un particulier, tu n’as pas de garantie légale de conformité : le prix doit être plus bas que chez un pro.'].filter(Boolean);
+  return `${v.r ? `<div class="prix ${v.ton}" style="font-size:24px">${v.mot}</div>` : ''}
+   <table><tr><td>Prix normal chez un pro</td><td class="n"><b>~${eur(v.normal)}</b></td></tr>
+   <tr><td>La même aux enchères, frais compris</td><td class="n"><b>~${eur(v.valeur)}</b></td></tr>
+   ${A.prix ? `<tr><td>Prix à viser en négociant</td><td class="n"><b>${A.prix <= v.viser ? 'déjà en dessous' : '~' + eur(v.viser)}</b></td></tr>` : ''}</table>
+   <p class="petit gris">D’après ${v.n} ventes proches aux enchères.</p>${notes.length ? `<ul class="petit">${notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}${garder}`;
+}
+
+const decrire = a => [a.annee, a.km != null && nb(a.km) + ' km', a.kwh && a.kwh + ' kWh', a.soh && 'batterie ' + a.soh + ' %', a.vendeur === 'part' ? 'particulier' : 'pro'].filter(Boolean).join(', ');
+function blocCarnet() {
+  const tete = `<h2>Mon carnet</h2><p class="petit gris">Enregistré seulement dans ce navigateur. Fais une sauvegarde de temps en temps.
+    ${carnet.length ? '<button type="button" class="lien" id="sauvegarder">Sauvegarder dans un fichier</button>' : ''} <label class="lien">Restaurer un fichier<input type="file" id="restaurer" accept=".json" hidden></label></p>`;
+  if (!carnet.length) return tete + '<div class="liste vide">Les annonces que tu gardes apparaîtront ici, avec leur prix moyen par modèle.</div>';
+  const g = {}; for (const c of carnet) (g[c.modele] ??= []).push(c);
+  const lignes = carnet.map((c, i) => ({c, i, v:verdict(c)})).sort((a, b) => (a.v?.r ?? 9) - (b.v?.r ?? 9));
+  return `${tete}<div class="deux"><div><h2>Prix moyens hors enchères</h2><table><tr><th>Modèle</th><th class="n">Prix moyen</th><th class="n">Km moyen</th><th class="n">Annonces</th></tr>
+   ${Object.entries(g).sort((a, b) => a[0].localeCompare(b[0])).map(([m, v]) => `<tr><td>${esc(m)}</td><td class="n"><b>${eur(moy(v.map(c => c.prix)))}</b></td><td class="n">${nb(moy(v.map(c => c.km)))}</td><td class="n">${v.length}</td></tr>`).join('')}</table></div>
+   <div><h2>Annonces gardées, la meilleure en premier</h2><table>
+   ${lignes.map(({c, i, v}) => `<tr><td>${c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.modele)}</a>` : esc(c.modele)}<small class="gris bloc">${esc(decrire(c))}<br>vue le ${esc(dateFr(c.vu))}</small></td>
+     <td class="n"><b>${eur(c.prix)}</b>${c.prix0 && c.prix0 !== c.prix ? `<small class="bloc ${c.prix < c.prix0 ? 'bien' : 'mal'}">${c.prix < c.prix0 ? '−' : '+'}${eur(Math.abs(c.prix - c.prix0))}</small>` : ''}</td>
+     <td class="n ${v?.ton ?? ''}">${v?.mot ?? '<span class="gris">?</span>'}</td><td class="n"><button type="button" class="etoile" data-oter="${i}" aria-label="Retirer ${esc(c.modele)} du carnet" title="Retirer">×</button></td></tr>`).join('')}</table></div></div>`;
+}
+
+function vueAnnonce() {
+  const bouton = `javascript:(()=>{const q=s=>document.querySelector(s)?.content||'',d={u:location.href,t:document.title,h:document.querySelector('h1')?.innerText||'',m:q('meta[property="og:title"]')+' '+q('meta[name=description]'),j:[...document.querySelectorAll('script[type="application/ld+json"]')].map(s=>s.textContent).join(' ').slice(0,9000),x:(document.querySelector('main')||document.body).innerText.slice(0,9000)},l='${location.origin + location.pathname}#annonce='+encodeURIComponent(JSON.stringify(d));window.open(l)||(location.href=l)})()`;
+  const champ = (nom, texte, extra = '') => `<label>${texte}<input type="number" name="${nom}" value="${A[nom] ?? ''}" ${extra}></label>`;
+  return `<div class="deux"><div>
+   <h2>L’annonce</h2>
+   ${A.titre ? `<p>${A.url ? `<a href="${esc(A.url)}" target="_blank" rel="noopener">${esc(A.titre)}</a>` : esc(A.titre)}<br><small class="gris">Vérifie que les chiffres ci-dessous sont bien ceux de l’annonce.</small></p>` : ''}
+   <form class="filtres" id="saisie">
+    <label>Modèle<select name="modele"><option value="">Choisir…</option>${[...new Set(LOTS.filter(l => l.ref).map(l => l.modele).concat(A.modele || []))].sort((a, b) => a.localeCompare(b)).map(m => `<option${m === A.modele ? ' selected' : ''}>${esc(m)}</option>`).join('')}</select></label>
+    ${champ('prix', 'Prix affiché €')}${champ('km', 'Kilométrage')}${champ('annee', 'Année', 'min="2009"')}${champ('kwh', 'Batterie kWh', 'step="any"')}${champ('soh', 'État batterie % (SoH)', 'step="any"')}
+    <label>Vendeur<select name="vendeur"><option value="pro">Professionnel</option><option value="part"${A.vendeur === 'part' ? ' selected' : ''}>Particulier</option></select></label>
+    <button type="button" class="lien" id="vider">Effacer</button>
+   </form></div>
+   <div><h2>Le verdict</h2><div id="verdict" aria-live="polite">${blocVerdict()}</div></div></div>
+   <details${carnet.length || A.modele ? '' : ' open'}><summary>Remplir automatiquement depuis La Centrale ou AutoScout24</summary>
+    <p><b>Sur ordinateur</b> : fais glisser ce bouton dans ta barre de favoris, puis clique dessus quand tu es sur une annonce. <a class="bouton" id="favori" href="${esc(bouton)}">Bon prix ?</a></p>
+    <p><b>Sur téléphone</b> : copie le texte de l’annonce et colle-le ici.</p><textarea id="colle" rows="3" aria-label="Texte de l’annonce" placeholder="Colle le texte de l’annonce"></textarea></details>
+   <div id="carnet">${blocCarnet()}</div>`;
+}
+
+const garderCarnet = () => { stock.ecrire('voiture.carnet', carnet); $('#carnet').innerHTML = blocCarnet(); };
+function ouvrirAnnonce() {                             // arrivée depuis le bouton des favoris
+  if (!location.hash.startsWith('#annonce=')) return;
+  try { A = lireAnnonce(JSON.parse(decodeURIComponent(location.hash.slice(9)))); } catch { return; }
+  history.replaceState(null, '', location.pathname); choisir('annonce');
+}
+$('#vue').addEventListener('input', e => {
+  if (e.target.id === 'colle') { if (e.target.value.trim().length > 15) { A = lireAnnonce({x:e.target.value}); rendre(); } return; }
+  const f = e.target.closest('#saisie'); if (!f) return;
+  if (e.target.name === 'modele') A.kwh = null, f.kwh.value = '';
+  for (const c of ['prix', 'km', 'annee', 'kwh', 'soh']) A[c] = f[c].value === '' ? null : parseFloat(f[c].value);
+  if (e.target.name === 'annee') A.mois = null;
+  A.modele = f.modele.value || null; A.vendeur = f.vendeur.value;
+  $('#verdict').innerHTML = blocVerdict();
+});
+$('#vue').addEventListener('submit', e => e.preventDefault());
+$('#vue').addEventListener('change', async e => {
+  if (e.target.id !== 'restaurer') return;
+  try {
+    const lu = JSON.parse(await e.target.files[0].text()); if (!Array.isArray(lu) || !lu.every(c => c && c.modele && c.prix > 0 && c.km >= 0 && c.annee && c.vu)) throw 0;
+    for (const c of lu) { if (!/^https:\/\//.test(c.url ?? '')) c.url = null; if (!carnet.some(d => d.vu === c.vu && d.prix === c.prix && d.km === c.km && d.modele === c.modele)) carnet.push(c); }
+    garderCarnet();
+  } catch { alert('Ce fichier n’est pas une sauvegarde du carnet.'); }
+});
+$('#vue').addEventListener('click', e => {
+  if (e.target.id === 'favori') { e.preventDefault(); alert('Fais glisser ce bouton dans ta barre de favoris, puis clique dessus depuis une annonce.'); }
+  if (e.target.id === 'vider') { A = {vendeur:'pro'}; rendre(); }
+  if (e.target.id === 'garder') {
+    const i = carnet.findIndex(c => A.url && c.url === A.url), c = {...A, vu:isoLocal(new Date()).slice(0, 10)};
+    if (i >= 0) carnet[i] = {...c, prix0:carnet[i].prix0 ?? carnet[i].prix}; else carnet.push({...c, prix0:c.prix});
+    garderCarnet(); $('#verdict').innerHTML = blocVerdict();
+  }
+  if (e.target.dataset.oter && confirm('Retirer cette annonce du carnet ?')) { carnet.splice(+e.target.dataset.oter, 1); garderCarnet(); }
+  if (e.target.id === 'sauvegarder') {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(carnet, null, 1)], {type:'application/json'}));
+    a.download = `carnet-voitures-${isoLocal(new Date()).slice(0, 10)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4);
+  }
+});
+
 // ── Page ────────────────────────────────────────────────────────────────────
 function rendre() {
-  $('#vue').innerHTML = onglet === 'marche' ? vueMarche() : vueVente();
+  form.hidden = onglet === 'annonce';
+  $('#vue').innerHTML = {marche:vueMarche, vente:vueVente, annonce:vueAnnonce}[onglet]();
   $('#bulle').hidden = true;
 }
 function remplirForm() {
@@ -258,10 +431,13 @@ form.addEventListener('input', () => {
   F.tri = form.tri.value; F.miens = form.miens.checked; sauver(); rendre();
 });
 $('#raz').onclick = () => { F = criteres(); miens = new Set(R.modeles); remplirForm(); sauver(); rendre(); };
-for (const o of ['marche', 'vente']) $('#t-' + o).onclick = () => {
-  onglet = o; for (const p of ['marche', 'vente']) $('#t-' + p).setAttribute('aria-selected', p === o);
-  remplirForm(); rendre();
-};
+const ONGLETS = ['marche', 'vente', 'annonce'];
+function choisir(o) {
+  onglet = o; for (const p of ONGLETS) $('#t-' + p).setAttribute('aria-selected', p === o);
+  if (TRIS[o]) remplirForm(); rendre();
+}
+for (const o of ONGLETS) $('#t-' + o).onclick = () => choisir(o);
+addEventListener('hashchange', ouvrirAnnonce);
 $('#vue').addEventListener('click', e => {
   const rang = e.target.closest('.ligne'); if (!rang) return;
   const m = rang.dataset.m;
@@ -279,13 +455,13 @@ $('#vue').addEventListener('pointerover', e => {
 addEventListener('scroll', () => $('#bulle').hidden = true, {passive:true});
 
 fetch('voitures.json', {cache:'no-cache'}).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
-  LOTS = d.lots; R = d.recherche;
+  LOTS = d.lots; R = d.recherche; EFFETS = d.effets; MOTIFS = d.motifs.map(([nom, m, v]) => ({nom, motif:new RegExp(m), versions:v.map(([r, k]) => [new RegExp(r), k])}));
   F = {...criteres(), ...stock.lire('voiture.filtres', {})};
   miens = new Set(stock.lire('voiture.modeles', R.modeles));
   const vieux = (Date.now() - new Date(d.maj)) / 864e5;
   $('#maj').innerHTML = `${nb(LOTS.filter(l => l.ref).length)} ventes analysées, dont ${nb(LOTS.filter(l => l.ref && vendu(l)).length)} au prix adjugé réel. Mis à jour le ${new Date(d.maj).toLocaleDateString('fr-FR', {day:'numeric', month:'long'})}`
     + (vieux > 3 ? ` <b class="mal">(il y a ${Math.round(vieux)} jours, la collecte est peut-être en panne)</b>` : '');
-  remplirForm(); rendre();
+  remplirForm(); rendre(); ouvrirAnnonce();
 }).catch(() => { $('#maj').textContent = 'Données introuvables : lance « python3 veille.py ».'; });
 </script>
 </body>
