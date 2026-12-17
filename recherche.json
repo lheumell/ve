@@ -1,0 +1,12 @@
+{
+ "budget": 18000,
+ "km_max": 120000,
+ "annee_min": 2019,
+ "batterie_min": 55,
+ "soh_min": 90,
+ "modeles": [
+  "Kia Niro EV", "Hyundai Kona", "VW ID.3", "VW ID.4", "VW ID.5", "Skoda Enyaq", "Cupra Born", "MG MG4",
+  "Tesla Model 3", "Renault Mégane E-Tech", "Hyundai Ioniq 5", "Kia EV6", "Nissan Ariya"
+ ],
+ "recherche_active_le": "2027-03-01"
+}

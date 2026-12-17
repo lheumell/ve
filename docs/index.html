@@ -3,396 +3,290 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Veille VE</title>
+<title>Ma prochaine voiture</title>
 <style>
-:root{--bg:#f3f6f7;--card:#fff;--txt:#16323f;--mut:#5a6b75;--line:#e3e9eb;--acc:#1d7a55;--warn:#b45309;--up:#b91c1c}
-@media(prefers-color-scheme:dark){:root{--bg:#10181c;--card:#18232a;--txt:#e6eef1;--mut:#93a4ad;--line:#26343c;--acc:#3fbf8a;--warn:#f0a95b;--up:#f08a8a}}
+:root{color-scheme:light;--fond:#f5f5f3;--carte:#fff;--encre:#191919;--gris:#63635f;--trait:#e2e1dc;--bleu:#257de0;--orange:#d9581a;--vert:#007a14;--rouge:#c22f30;--neutre:#a3a29c}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--fond:#111;--carte:#191919;--encre:#efefef;--gris:#a0a09b;--trait:#30302e;--bleu:#338ced;--orange:#e76624;--vert:#35bd49;--rouge:#eb6263;--neutre:#75746f}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.4 system-ui,sans-serif}
-.wrap{max-width:980px;margin:auto;padding:16px}
-header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
-h1{font-size:22px;margin:0}
-.meta,.bar{color:var(--mut);font-size:13px}
-.bar{margin:10px 0}
-.panel{background:var(--card);border-radius:12px;padding:12px;margin-top:12px;box-shadow:0 1px 3px #0002}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut)}
-input,select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--txt);min-width:0;width:100%}
-.opts{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:13px}
-.opts label{flex-direction:row;align-items:center;gap:6px;color:var(--txt);font-size:13px}
-.opts input{width:auto}
-button.reset{margin-left:auto;font:inherit;font-size:13px;border:1px solid var(--line);background:none;color:var(--txt);border-radius:8px;padding:4px 10px;cursor:pointer}
-.card{display:flex;gap:12px;background:var(--card);border-radius:12px;padding:10px;margin:10px 0;
-  text-decoration:none;color:inherit;box-shadow:0 1px 3px #0002}
-.thumb{width:150px;height:110px;object-fit:cover;border-radius:8px;flex-shrink:0;background:var(--line);
-  display:flex;align-items:center;justify-content:center;font-size:32px}
-.body{min-width:0;flex:1}
-.name{font-size:16px;font-weight:600;overflow-wrap:anywhere}
-.cout{margin-top:6px;font-size:16px}
-.cout b{font-size:18px}
-.cout small,.facts small{color:var(--mut)}
-.facts{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin-top:4px}
-.tag{display:inline-block;font-size:11px;border-radius:5px;padding:1px 6px;margin:6px 6px 0 0;background:var(--line);color:var(--mut)}
-.tag.new{background:var(--acc);color:#fff;font-weight:700}
-.tag.down{background:var(--acc);color:#fff}
-.tag.up{background:var(--up);color:#fff}
-.tag.warn{color:var(--warn)}
-#refresh{font:inherit;font-size:13px;border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:8px;padding:5px 12px;cursor:pointer}
-#refresh:disabled{opacity:.6;cursor:progress}
-#etat{margin-top:10px;padding:8px 12px;border-radius:10px;background:var(--card);font-size:13px;box-shadow:0 1px 3px #0002}
-#etat.err{color:var(--up)}
-.card{position:relative}
-.fav{position:absolute;top:6px;right:6px;font-size:22px;line-height:1;border:0;background:var(--card);color:var(--mut);border-radius:50%;width:36px;height:36px;cursor:pointer;box-shadow:0 1px 3px #0003}
-.fav.on{color:#e0a100}
-.tag.fav-tag{background:#e0a100;color:#fff}
-.tag.score{background:var(--line);color:var(--txt);font-weight:700}
-.tag.hot{background:var(--warn);color:#fff;font-weight:700}
-.card.retire{opacity:.65}
-.outils{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.outils button,.chip{font:inherit;font-size:13px;border:1px solid var(--line);background:none;color:var(--txt);border-radius:999px;padding:4px 12px;cursor:pointer}
-.chip.on{background:#e0a100;border-color:#e0a100;color:#fff}
-.empty{padding:26px 10px;text-align:center;color:var(--mut)}
-@media(max-width:560px){.thumb{width:96px;height:84px}}
+body{margin:0;background:var(--fond);color:var(--encre);font:16px/1.45 system-ui,sans-serif}
+main{max-width:1040px;margin:auto;padding:20px 16px 60px}
+h1{font-size:24px;margin:0}h2{font-size:17px;margin:22px 0 8px}
+.gris{color:var(--gris)}small,.petit{font-size:13px}
+a{color:var(--bleu)}button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--bleu);outline-offset:2px}
+.onglets{display:flex;gap:4px;margin:18px 0 0;border-bottom:1px solid var(--trait)}
+.onglets button{border:0;background:none;padding:10px 14px;cursor:pointer;color:var(--gris);border-bottom:3px solid transparent;margin-bottom:-1px}
+.onglets [aria-selected=true]{color:var(--encre);font-weight:600;border-color:var(--bleu)}
+.filtres{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin:16px 0}
+.filtres label{display:grid;gap:3px;font-size:13px;color:var(--gris)}
+.filtres input[type=number],.filtres select{width:118px;padding:7px 9px;border:1px solid var(--trait);border-radius:8px;background:var(--carte);color:var(--encre);font-size:16px}
+.filtres select{width:auto}
+.filtres .coche{display:flex;align-items:center;gap:7px;color:var(--encre);font-size:15px;padding:8px 0}
+.lien{border:0;background:none;color:var(--bleu);cursor:pointer;padding:8px 0;font-size:14px}
+.liste{background:var(--carte);border:1px solid var(--trait);border-radius:12px;overflow:hidden}
+.rang{display:grid;grid-template-columns:34px minmax(150px,1.3fr) 115px minmax(150px,1.5fr) 125px 90px;gap:12px;align-items:center;padding:11px 14px 11px 6px;border-top:1px solid var(--trait)}
+.rang:first-child{border-top:0}
+.entete{color:var(--gris);font-size:13px;padding-block:8px}
+.ligne{cursor:pointer}.ligne:hover{background:color-mix(in srgb,var(--bleu) 6%,transparent)}
+.nom{border:0;background:none;padding:0;text-align:left;font-weight:600;cursor:pointer}
+.nom small,.bloc{display:block;font-weight:400}
+.etoile{border:0;background:none;font-size:20px;line-height:1;cursor:pointer;color:var(--neutre);padding:6px}
+.etoile[aria-pressed=true]{color:#d19200}
+.prix{white-space:nowrap;font-size:18px;font-weight:650;font-variant-numeric:tabular-nums}
+.bande{position:relative;height:22px}
+.bande i{position:absolute;top:10px;height:2px;background:var(--neutre)}
+.bande b{position:absolute;top:7px;height:8px;border-radius:4px;background:var(--bleu);min-width:4px}
+.bande u{position:absolute;top:0;bottom:0;width:2px;background:var(--orange)}
+.detail{padding:4px 18px 20px;border-top:1px solid var(--trait)}
+.detail svg{width:100%;height:auto;display:block;touch-action:pan-y}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:8px 28px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--gris);font-size:13px}td,th{padding:6px 10px 6px 0;border-bottom:1px solid var(--trait)}td.n,th.n{text-align:right}td.n{white-space:nowrap}
+.bien{color:var(--vert);font-weight:600}.mal{color:var(--rouge);font-weight:600}
+.legende{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--gris);margin:4px 0}
+.legende svg{width:12px;height:12px;display:inline-block;vertical-align:-1px;margin-right:5px}
+.voiture{display:grid;grid-template-columns:170px 1fr 215px;gap:16px;background:var(--carte);border:1px solid var(--trait);border-radius:12px;padding:12px;margin-bottom:10px}
+.voiture img,.sansimg{width:170px;height:120px;object-fit:cover;border-radius:8px;background:var(--trait)}
+.voiture h3{margin:0;font-size:17px}.voiture h3 a{color:inherit;text-decoration:none}.voiture h3 a:hover{text-decoration:underline}
+.faits{margin:5px 0;font-size:15px}
+.plafond{border-left:1px solid var(--trait);padding-left:16px}
+.plafond .prix{font-size:22px}
+.vide{padding:34px 16px;text-align:center;color:var(--gris)}
+#bulle{position:fixed;z-index:5;pointer-events:none;background:var(--encre);color:var(--carte);font-size:13px;padding:7px 10px;border-radius:8px;max-width:270px}
+footer{margin-top:28px;font-size:13px;color:var(--gris);max-width:75ch}
+@media(max-width:760px){
+ .entete{display:none}
+ .rang{grid-template-columns:34px 1fr auto;gap:4px 8px}
+ .rang>.c-bande{grid-column:2/4}.rang>.c-budget{grid-column:2}.rang>.c-vente{grid-column:3;text-align:right}
+ .deux{grid-template-columns:1fr}.detail{padding-inline:12px}
+ .voiture{grid-template-columns:100px 1fr}.voiture img,.sansimg{width:100px;height:84px}
+ .plafond{grid-column:1/3;border-left:0;border-top:1px solid var(--trait);padding:8px 0 0}
+ .filtres label{flex:1 1 40%}.filtres input[type=number]{width:100%}.filtres .coche{flex-basis:100%}
+}
 </style>
 </head>
 <body>
-<div class="wrap">
-<header>
-  <h1>⚡ Veille VE — enchères</h1>
-  <span class="meta"><span id="maj">chargement…</span> <button id="refresh" type="button" hidden>↻ Nouvelle recherche</button></span>
-</header>
-<div id="etat" hidden></div>
+<main>
+<h1>Ma prochaine voiture</h1>
+<div class="gris petit" id="maj">Chargement…</div>
 
-<div class="panel">
-  <div class="grid">
-    <label>Recherche<input id="q" type="search" placeholder="Zoé, Tesla, Lorient…"></label>
-    <label>Site<select id="site"><option value="">Tous</option></select></label>
-    <label>Coût frais compris min €<input id="cmin" type="number" inputmode="numeric" step="500"></label>
-    <label>Coût frais compris max €<input id="cmax" type="number" inputmode="numeric" step="500"></label>
-    <label>Km max<input id="kmax" type="number" inputmode="numeric" step="5000"></label>
-    <label>Année min<input id="amin" type="number" inputmode="numeric" step="1"></label>
-    <label>SoH min %<input id="sohmin" type="number" inputmode="numeric" step="1"></label>
-    <label>Batterie min kWh<input id="kwhmin" type="number" inputmode="numeric" step="5"></label>
-    <label>Départements<input id="dept" type="text" placeholder="59, 62, 80"></label>
-    <label>Vente à partir du<input id="vdu" type="date"></label>
-    <label>Vente jusqu’au<input id="vau" type="date"></label>
-    <label>Trier par<select id="tri">
-      <option value="nouveaute">Nouveautés</option>
-      <option value="score">Score</option>
-      <option value="cout_estime">Coût frais compris</option>
-      <option value="prix">Prix</option>
-      <option value="km">Kilométrage</option>
-      <option value="annee">Année</option>
-      <option value="soh">SoH</option>
-      <option value="date_vente">Date de vente (la plus proche)</option>
-    </select></label>
-    <label>Ordre<select id="ordre"><option value="auto">Par défaut</option><option value="asc">Croissant</option><option value="desc">Décroissant</option></select></label>
-  </div>
-  <div class="opts">
-    <label><input type="checkbox" id="nouveaux"> Nouveaux seulement</label>
-    <label><input type="checkbox" id="variation"> Prix modifié seulement</label>
-    <label><input type="checkbox" id="avecprix"> Avec prix seulement</label>
-    <label><input type="checkbox" id="avenir"> Ventes à venir seulement</label>
-    <label><input type="checkbox" id="inconnus" checked> Garder les lots dont l’info est inconnue</label>
-    <button class="reset" id="reset" type="button">Réinitialiser</button>
-  </div>
-  <div class="outils">
-    <button class="chip" id="chipfav" type="button" aria-pressed="false">★ Mes favoris</button>
-    <button class="chip" id="chiphisto" type="button" aria-pressed="false">📜 Ventes passées</button>
-    <button type="button" id="exportfav">⬇ Exporter mes favoris</button>
-    <button type="button" id="importfav">⬆ Importer des favoris</button>
-    <input type="file" id="fichierfav" accept="application/json,.json" hidden>
-  </div>
+<div class="onglets" role="tablist">
+  <button role="tab" id="t-marche" aria-controls="vue" aria-selected="true">Prix par modèle</button>
+  <button role="tab" id="t-vente" aria-controls="vue" aria-selected="false">En vente maintenant</button>
 </div>
 
-<div class="bar" id="bar"></div>
-<div id="liste"></div>
-<footer class="meta" id="pied" style="margin-top:24px"></footer>
-</div>
+<form class="filtres" id="filtres">
+  <label>Budget tout compris €<input type="number" name="budget" step="500" min="0"></label>
+  <label>Km maximum<input type="number" name="km_max" step="5000" min="0"></label>
+  <label>Année minimum<input type="number" name="annee_min" step="1"></label>
+  <label>Batterie min. kWh<input type="number" name="batterie_min" step="5" min="0"></label>
+  <label>Trier par<select name="tri"></select></label>
+  <label class="coche"><input type="checkbox" name="miens"> Mes modèles ★ seulement</label>
+  <button type="button" class="lien" id="raz">Revenir à mes critères</button>
+</form>
+
+<div id="vue" role="tabpanel"></div>
+
+<footer>
+  <p><b>Tous les prix sont tout compris</b> : enchère, frais de vente et frais de dossier. Il faut ajouter la carte grise et la livraison.
+  Les voitures accidentées, en panne ou sans clé ne comptent pas dans les moyennes.</p>
+  <p><b>Vendu</b> : prix adjugé réel. <b>Estimé</b> : le site ne publie pas le prix final. Il est calculé à partir de la dernière enchère vue,
+  avec l’écart habituel constaté entre ce montant et le prix final.</p>
+  <p>Aux enchères, la voiture s’achète en l’état et sans essai. Lis toujours le rapport d’expertise et le certificat de batterie.</p>
+</footer>
+</main>
+<div id="bulle" hidden></div>
 
 <script>
 const $ = s => document.querySelector(s);
-const CLE = 've.filtres3';
-const lire = () => { try { return JSON.parse(localStorage.getItem(CLE)) || {} } catch { return {} } };
-const ecrire = v => { try { localStorage.setItem(CLE, JSON.stringify(v)) } catch {} };
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const nb = n => (n === null || n === undefined || isNaN(n)) ? '?' : Math.round(n).toLocaleString('fr-FR');
-const jour = s => s ? new Date(s + 'T12:00:00').toLocaleDateString('fr-FR', {weekday:'short', day:'numeric', month:'short'}) : null;
-const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-const isoJour = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-const ilYa = n => { const d = new Date(); d.setDate(d.getDate() - n); return isoJour(d); };
-
-const CHAMPS = ['q','site','cmin','cmax','kmax','amin','sohmin','kwhmin','dept','vdu','vau','tri','ordre'];
-const CASES = ['nouveaux','variation','avecprix','avenir','inconnus'];
-let ALL = [];                      // catalogue complet (les exclusions ne masquent pas un favori)
-let FAVS = lirefavs();             // {id: résumé} gardé dans le navigateur
-function lirefavs(){ try { return JSON.parse(localStorage.getItem('ve.favoris')) || {} } catch { return {} } }
-function ecrirefavs(){ try { localStorage.setItem('ve.favoris', JSON.stringify(FAVS)) } catch {} }
-const resume = l => ({id:l.id, titre:l.titre, url:l.url, site:l.site, date_vente:l.date_vente ?? null, heure_vente:l.heure_vente ?? null,
-  prix:l.prix ?? null, mise_a_prix:l.mise_a_prix ?? null, prix_max_conseille:l.prix_max_conseille ?? null});
-const joursAvant = s => s ? Math.round((new Date(s + 'T12:00:00') - new Date(ilYa(0) + 'T12:00:00')) / 864e5) : null;
-let DATA = null;
-let HISTO = null;                  // ventes passées (historique.json), chargé à la demande
-
-function depuis(iso){
-  const m = Math.round((Date.now() - new Date(iso)) / 60000);
-  if (m < 2) return "à l'instant";
-  if (m < 60) return `il y a ${m} min`;
-  const h = Math.round(m / 60);
-  return h < 24 ? `il y a ${h} h` : `il y a ${Math.round(h / 24)} j`;
-}
-
-const etat = () => {
-  const e = {};
-  for (const k of CHAMPS) e[k] = $('#' + k).value;
-  for (const k of CASES) e[k] = $('#' + k).checked;
-  return e;
+const nb = n => Math.round(n).toLocaleString('fr-FR');
+const eur = n => nb(Math.round(n / 100) * 100) + ' €';
+const pct = x => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(Math.round(x * 100)) + ' %';
+const moy = v => v.reduce((a, b) => a + b, 0) / v.length;
+const quantile = (v, q) => { v = [...v].sort((a, b) => a - b); const i = (v.length - 1) * q, b = Math.floor(i); return v[b] + ((v[b + 1] ?? v[b]) - v[b]) * (i - b); };
+const dateFr = s => new Date(s.slice(0, 10) + 'T12:00').toLocaleDateString('fr-FR', {weekday:'short', day:'numeric', month:'short'}) + (s[10] ? ' à ' + s.slice(11) : '');
+const isoLocal = d => new Date(d - d.getTimezoneOffset() * 6e4).toISOString();
+const vendu = l => l.statut === 'vendu';
+const stock = {
+  lire(c, d) { try { return JSON.parse(localStorage.getItem(c)) ?? d; } catch { return d; } },
+  ecrire(c, v) { try { localStorage.setItem(c, JSON.stringify(v)); } catch {} },
 };
-const num = v => { const x = parseFloat(v); return isNaN(x) ? null : x; };
 
-function garde(l, f){
-  const inc = f.inconnus;
-  // borne sur une valeur éventuellement inconnue : inconnu => gardé seulement si « garder les inconnus »
-  const borne = (val, min, max) => {
-    if (min === null && max === null) return true;
-    if (val === null || val === undefined) return inc;
-    return (min === null || val >= min) && (max === null || val <= max);
-  };
-  if (f.site && l.site !== f.site) return false;
-  if (f.q) {
-    const hay = norm([l.titre, l.ville, l.dept, l.site, l.texte].join(' '));
-    if (!norm(f.q).split(/\s+/).every(w => hay.includes(w))) return false;
+const TRIS = {
+  marche: {moyen:'Prix moyen', budget:'Chances dans mon budget', ventes:'Nombre de ventes', nom:'Nom'},
+  vente: {affaire:'Meilleure affaire', date:'Date de vente', cout:'Prix probable', km:'Kilométrage'},
+};
+let LOTS = [], R = {}, F = {}, miens = new Set(), onglet = 'marche', ouvert = null;
+
+const form = $('#filtres');
+const passe = l => (!F.km_max || (l.km ?? 0) <= F.km_max) && (!F.annee_min || (l.annee ?? 9999) >= F.annee_min)
+  && (!F.batterie_min || (l.kwh ?? 0) >= F.batterie_min) && (!F.miens || miens.has(l.modele));
+const aVendre = l => l.statut === 'à venir' && !l.double && l.modele && (!l.vente || (l.vente.length > 10 ? l.vente >= isoLocal(new Date()).slice(0, 16).replace('T', ' ') : l.vente >= isoLocal(new Date()).slice(0, 10)));
+
+// ── Prix par modèle ─────────────────────────────────────────────────────────
+function resumer() {
+  const g = {};
+  for (const l of LOTS) if (passe(l) && (l.ref || aVendre(l))) {
+    const m = g[l.modele] ??= {nom:l.modele, ref:[], vente:[]};
+    (l.ref ? m.ref : m.vente).push(l);
   }
-  if (!borne(l.cout_estime, num(f.cmin), num(f.cmax))) return false;
-  if (!borne(l.km, null, num(f.kmax))) return false;
-  if (!borne(l.annee, num(f.amin), null)) return false;
-  if (!borne(l.soh, num(f.sohmin), null)) return false;
-  if (!borne(l.kwh, num(f.kwhmin), null)) return false;
-  const depts = f.dept.split(/[\s,;]+/).filter(Boolean);
-  if (depts.length && !(l.dept ? depts.includes(l.dept) : inc)) return false;
-  if (f.vdu || f.vau || f.avenir) {
-    if (!l.date_vente) { if (!inc) return false; }
-    else if ((f.vdu && l.date_vente < f.vdu) || (f.vau && l.date_vente > f.vau) || (f.avenir && l.date_vente < ilYa(0))) return false;
-  }
-  if (f.avecprix && !l.prix) return false;
-  if (f.nouveaux && !estNouveau(l)) return false;
-  if (f.variation && !variation(l)) return false;
-  return true;
-}
-
-const estNouveau = l => !!l.premiere_vue && l.premiere_vue >= ilYa(2);
-function variation(l){
-  if (!l.prix_precedent || !l.prix_change_le || l.prix_change_le < ilYa(7)) return null;
-  return {delta: l.prix - l.prix_precedent, avant: l.prix_precedent};
-}
-
-function carte(l){
-  const img = l.image ? `<img class="thumb" src="${esc(l.image)}" loading="lazy" alt="">` : '<div class="thumb">⚡</div>';
-  const lieu = [l.ville, l.dept].filter(Boolean).join(' · ');
-  const cout = l.cout_estime
-    ? `<div class="cout"><b>≈ ${nb(l.cout_estime)} €</b> frais compris
-        <small>(${nb(l.prix)} € + ${nb(l.frais_estimes)} € de frais · ${esc(l.frais_detail)}
-        · barème ${l.frais_source === 'lot' ? 'du lot' : 'du site'})</small></div>`
-    : `<div class="cout"><b>Prix ?</b> <small>${l.mise_a_prix ? 'mise à prix ' + nb(l.mise_a_prix) + ' €' : 'non communiqué'}
-        · frais : ${esc(l.frais_detail)}</small></div>`;
-  const f = [
-    `<span>${esc(l.annee ?? '?')}</span>`,
-    `<span><b>${nb(l.km)}</b> km</span>`,
-    l.prix_type ? `<span><small>${esc(l.prix_type)}</small></span>` : '',
-    l.kwh ? `<span>${esc(l.kwh)} kWh</span>` : '',
-    l.soh ? `<span>SoH <b>${esc(l.soh)} %</b></span>` : '',
-    lieu ? `<span>${esc(lieu)}</span>` : '',
-    l.date_vente ? `<span>vente <b>${jour(l.date_vente)}</b>${l.heure_vente ? ' à ' + esc(l.heure_vente) : ''}</span>` : '<span><small>date de vente ?</small></span>',
-  ].join('');
-  const t = [];
-  if (estNouveau(l)) t.push('<span class="tag new">NOUVEAU</span>');
-  const v = variation(l);
-  if (v) t.push(`<span class="tag ${v.delta < 0 ? 'down' : 'up'}">${v.delta < 0 ? '↓' : '↑'} ${nb(Math.abs(v.delta))} € (avant ${nb(v.avant)} €)</span>`);
-  const j = joursAvant(l.date_vente);
-  if (j === 0) t.push('<span class="tag hot">vente AUJOURD’HUI</span>');
-  else if (j === 1) t.push('<span class="tag hot">vente DEMAIN</span>');
-  else if (j > 1 && j <= 7) t.push(`<span class="tag warn">vente dans ${j} jours</span>`);
-  else if (j < 0) t.push('<span class="tag">vente passée</span>');
-  if (l.score !== undefined) t.push(`<span class="tag score" title="Note 0-100 : coût, km, année, SoH, batterie">score ${l.score}</span>`);
-  if (l.prix_max_conseille) t.push(`<span class="tag">prix max conseillé ${nb(l.prix_max_conseille)} €</span>`);
-  t.push(`<span class="tag">${esc(l.site)}</span>`);
-  if (l.perime) t.push('<span class="tag warn">données de la veille</span>');
-  const fav = !!FAVS[l.id];
-  return `<a class="card" href="${esc(l.url)}" target="_blank" rel="noopener">
-    <button class="fav${fav ? ' on' : ''}" type="button" data-id="${esc(l.id)}" aria-pressed="${fav}" title="${fav ? 'Retirer des favoris' : 'Mettre en favori'}">${fav ? '★' : '☆'}</button>${img}
-    <div class="body"><div class="name">${esc(l.titre || '?')}</div>${cout}
-    <div class="facts">${f}</div><div>${t.join('')}</div></div></a>`;
-}
-
-function carteRetiree(r){
-  const j = joursAvant(r.date_vente);
-  return `<a class="card retire" href="${esc(r.url)}" target="_blank" rel="noopener">
-    <button class="fav on" type="button" data-id="${esc(r.id)}" aria-pressed="true" title="Retirer des favoris">★</button>
-    <div class="thumb">⚡</div><div class="body"><div class="name">${esc(r.titre || r.id)}</div>
-    <div class="facts"><span>${r.date_vente ? 'vente ' + jour(r.date_vente) : 'date de vente ?'}</span></div>
-    <div><span class="tag warn">${j !== null && j < 0 ? 'vente passée' : 'plus dans le catalogue'}</span><span class="tag">${esc(r.site || '')}</span></div></div></a>`;
-}
-
-function trier(lots, f){
-  const k = f.tri;
-  const val = l => k === 'nouveaute' ? (l.premiere_vue || '') : l[k];
-  // sens par défaut : nouveautés/année/SoH/date décroissants, le reste croissant
-  const defDesc = ['nouveaute', 'annee', 'soh', 'score'].includes(k);
-  const desc = f.ordre === 'desc' || (f.ordre === 'auto' && defDesc);
-  return lots.sort((a, b) => {
-    const x = val(a), y = val(b);
-    const nx = x === null || x === undefined || x === '', ny = y === null || y === undefined || y === '';
-    if (nx && ny) return 0;
-    if (nx) return 1;            // les valeurs inconnues restent en bas
-    if (ny) return -1;
-    return (x > y ? 1 : x < y ? -1 : 0) * (desc ? -1 : 1);
+  return Object.values(g).filter(m => m.ref.length).map(m => {
+    const reels = m.ref.filter(vendu);
+    m.sur = reels.length >= 3;                        // assez de vrais prix : la moyenne n'utilise qu'eux
+    m.base = m.sur ? reels : m.ref;
+    const c = m.base.map(l => l.cout);
+    return Object.assign(m, {reels:reels.length, moyen:moy(c), min:Math.min(...c), max:Math.max(...c), q1:quantile(c, .25), q3:quantile(c, .75),
+      dans:F.budget ? c.filter(x => x <= F.budget).length / c.length : null});
   });
 }
 
-function rendre(){
-  if (!DATA) return;
-  const f = etat();
-  ecrire(f);
-  const solo = $('#chipfav').classList.contains('on');
-  // mode favoris : tous les favoris, filtres ignorés (un lot qui dépasse ton budget reste visible)
-  const histo = $('#chiphisto').classList.contains('on') && HISTO;
-  const lots = histo ? trier(HISTO.filter(l => garde(l, {...f, avenir:false})).map(l => ({...l, prix_type:'dernière enchère vue'})), {...f, tri:f.tri === 'nouveaute' ? 'date_vente' : f.tri, ordre:f.tri === 'nouveaute' ? 'desc' : f.ordre})
-    : solo ? trier(ALL.filter(l => FAVS[l.id]), f) : trier(DATA.lots.filter(l => garde(l, f)), f);
-  const retires = solo && !histo ? Object.values(FAVS).filter(r => !ALL.some(l => l.id === r.id)) : [];
-  $('#liste').innerHTML = lots.slice(0, 400).map(carte).join('') + retires.map(carteRetiree).join('')
-    || `<div class="empty">${solo ? 'Aucun favori : clique sur ☆ sur une carte.' : 'Aucun lot ne correspond à ces filtres.'}</div>`;
-  $('#chipfav').textContent = `★ Mes favoris (${Object.keys(FAVS).length})`;
-  const nouveaux = DATA.lots.filter(estNouveau).length;
-  const modifs = DATA.lots.filter(variation).length;
-  const nfav = Object.keys(FAVS).length;
-  $('#bar').innerHTML = `<strong>${lots.length + retires.length}</strong> affiché(s) sur ${histo ? HISTO.length + ' ventes passées' : solo ? Object.keys(FAVS).length : DATA.lots.length}`
-    + (nfav ? ` · ★ ${nfav} favori(s)` : '')
-    + (nouveaux ? ` · ${nouveaux} nouveau(x)` : '') + (modifs ? ` · ${modifs} prix modifié(s)` : '');
+function vueMarche() {
+  const ms = resumer().sort((a, b) => (a.ref.length < 3) - (b.ref.length < 3) || ({moyen:(a, b) => a.moyen - b.moyen, budget:(a, b) => b.dans - a.dans || a.moyen - b.moyen,
+    ventes:(a, b) => b.ref.length - a.ref.length, nom:(a, b) => a.nom.localeCompare(b.nom)}[F.tri])(a, b));
+  if (!ms.length) return '<div class="liste vide">Aucune vente ne correspond. Élargis les critères (km, année, batterie).</div>';
+  const haut = Math.max(F.budget || 0, quantile(ms.map(m => m.max), .9)) * 1.05, x = v => Math.min(100, v / haut * 100);
+  return `<div class="liste">
+  <div class="rang entete"><span></span><span>Modèle</span><span>Prix moyen</span><span>Du moins cher au plus cher${F.budget ? ' <span style="color:var(--orange)">┃</span> ton budget' : ''}</span><span>Tes chances</span><span>En vente</span></div>
+  ${ms.map(m => `<div class="rang ligne" data-m="${esc(m.nom)}">
+    <button class="etoile" aria-pressed="${miens.has(m.nom)}" aria-label="Suivre ${esc(m.nom)}" title="Mes modèles">${miens.has(m.nom) ? '★' : '☆'}</button>
+    <button class="nom" aria-expanded="${ouvert === m.nom}">${esc(m.nom)}<small class="gris">${m.sur ? `${m.reels} vendues` : m.ref.length < 3 ? 'trop peu de ventes' : `${m.ref.length} ventes, prix estimés`}</small></button>
+    <span class="prix">${m.sur ? '' : '<span class="gris" title="Estimé : moins de 3 prix adjugés connus">≈ </span>'}${eur(m.moyen)}</span>
+    <span class="c-bande"><span class="bande bloc" title="De ${eur(m.min)} à ${eur(m.max)}, la moitié des ventes entre ${eur(m.q1)} et ${eur(m.q3)}">
+      <i style="left:${x(m.min)}%;width:${x(m.max) - x(m.min)}%"></i><b style="left:${x(m.q1)}%;width:${x(m.q3) - x(m.q1)}%"></b>${F.budget ? `<u style="left:${x(F.budget)}%"></u>` : ''}</span>
+      <small class="gris">${eur(m.min)} à ${eur(m.max)}</small></span>
+    <span class="c-budget petit">${m.dans === null ? '' : m.dans ? `<b>${Math.round(m.dans * 100)} %</b> sous ton budget` : '<span class="gris">0 % sous ton budget</span>'}</span>
+    <span class="c-vente petit">${m.vente.length ? `${m.vente.length} annonce${m.vente.length > 1 ? 's' : ''}` : '<span class="gris">0 annonce</span>'}</span>
+  </div>${ouvert === m.nom ? detail(m) : ''}`).join('')}</div>`;
 }
 
-const EXCLUS = ["c-zero", "2008", "smart", "dacia", "fiat", "zoe", "corsa", "mokka", "twingo", "t03"];
-const exclu = l => { const t = (l.texte || '').toLowerCase(); return EXCLUS.some(m => t.includes(m)); };
-
-function exclusion(data) {
-  if (!data) return;
-  return {...data, lots: data.lots.filter(l => !exclu(l))};
+function detail(m) {
+  const annees = {};
+  for (const l of m.base) (annees[l.annee] ??= []).push(l);
+  const affaires = m.ref.filter(l => vendu(l) && l.valeur).map(l => ({l, e:l.cout / l.valeur - 1})).sort((a, b) => a.e - b.e).slice(0, 6);
+  const vente = trierVente(m.vente).slice(0, 6);
+  return `<div class="detail">
+  <h2>Prix selon le kilométrage</h2>
+  <div class="legende"><span><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="5" fill="var(--bleu)"/></svg>vendu</span>
+   <span><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="4" fill="none" stroke="var(--neutre)" stroke-width="2"/></svg>prix final estimé</span>
+   ${m.vente.some(l => l.cout) ? '<span><svg viewBox="0 0 12 12"><path d="M6 0 12 6 6 12 0 6Z" fill="var(--orange)"/></svg>en vente, prix probable</span>' : ''}</div>
+  ${nuage(m)}
+  <div class="deux"><div><h2>Prix moyen par année</h2><table><tr><th>Année</th><th class="n">Prix moyen</th><th class="n">Km moyen</th><th class="n">Ventes</th></tr>
+   ${Object.entries(annees).sort((a, b) => b[0] - a[0]).map(([a, v]) => `<tr><td>${a}</td><td class="n"><b>${eur(moy(v.map(l => l.cout)))}</b></td><td class="n">${nb(moy(v.map(l => l.km)))}</td><td class="n">${v.length}</td></tr>`).join('')}</table></div>
+  <div><h2>Meilleurs prix trouvés</h2>${affaires.length ? `<table><tr><th>Voiture vendue</th><th class="n">Prix payé</th><th class="n">Par rapport à sa valeur</th></tr>
+   ${affaires.map(({l, e}) => `<tr><td>${l.annee}, ${nb(l.km)} km${l.kwh ? `, ${l.kwh} kWh` : ''}<small class="gris bloc">${esc(dateFr(l.vente.slice(0, 10)))}${l.soh ? `, batterie ${l.soh} %` : ''}</small></td>
+     <td class="n"><b>${eur(l.cout)}</b></td><td class="n ${e < -.02 ? 'bien' : ''}">${pct(e)}</td></tr>`).join('')}</table>` : '<p class="gris petit">Pas encore assez de prix adjugés pour ce modèle.</p>'}</div></div>
+  ${vente.length ? `<h2>En vente maintenant</h2>${vente.map(carte).join('')}` : ''}
+  </div>`;
 }
 
-async function charger(){
-  try {
-    const r = await fetch('lots.json?t=' + Date.now(), {cache:'no-store'});
-    if (!r.ok) throw new Error(r.status);
-    DATA = await r.json();
-    ALL = DATA.lots;
-    DATA = exclusion(DATA);
-    for (const l of ALL) if (FAVS[l.id]) FAVS[l.id] = resume(l);   // garde le résumé à jour
-    ecrirefavs();
-  } catch (e) {
-    $('#maj').textContent = 'lots.json introuvable';
-    $('#liste').innerHTML = '<div class="empty">Aucune donnée pour l’instant.</div>';
-    return;
+function nuage(m) {
+  const etroit = innerWidth < 760, L = etroit ? 400 : 900, H = etroit ? 290 : 320, g = etroit ? 66 : 76, b = 34, h = 10, d = etroit ? 22 : 34;
+  const pts = [...m.ref.filter(l => !vendu(l)), ...m.ref.filter(vendu), ...m.vente.filter(l => l.cout && l.km != null)];
+  const pas = (max, n) => { const p = 10 ** Math.floor(Math.log10(max / n)); return [1, 2, 5, 10].map(k => k * p).find(k => max / k <= n); };
+  const mx = Math.max(10000, ...pts.map(l => l.km)) * 1.04, my = Math.max(...pts.map(l => l.cout), F.budget || 0) * 1.08;
+  const x = v => g + v / mx * (L - g - d), y = v => H - b - v / my * (H - b - h), px = pas(mx, etroit ? 3 : 7), py = pas(my, 6);
+  let s = '';
+  for (let v = 0; v <= my; v += py) s += `<line x1="${g}" x2="${L - d}" y1="${y(v)}" y2="${y(v)}" stroke="var(--trait)"/><text x="${g - 8}" y="${y(v) + 4}" text-anchor="end">${nb(v)} €</text>`;
+  for (let v = 0; v <= mx; v += px) s += `<text x="${x(v)}" y="${H - 12}" text-anchor="${v ? 'middle' : 'start'}">${nb(v)} km</text>`;
+  if (F.budget) s += `<line x1="${g}" x2="${L - d}" y1="${y(F.budget)}" y2="${y(F.budget)}" stroke="var(--orange)" stroke-width="1.5"/><text x="${L - d}" y="${y(F.budget) - 6}" text-anchor="end">ton budget</text>`;
+  const fond = s; let zones = ''; s = '';                // zones de survol sous les points : elles ne cachent aucun voisin
+  for (const l of pts) {
+    const X = x(l.km).toFixed(1), Y = y(l.cout).toFixed(1);
+    zones += `<circle class="pt" data-id="${esc(l.id)}" cx="${X}" cy="${Y}" r="13" fill="transparent"/>`;
+    s += `<g class="pt" data-id="${esc(l.id)}">` + (l.statut === 'à venir'
+      ? `<path d="M${X} ${Y - 7}l7 7-7 7-7-7Z" fill="var(--orange)" stroke="var(--carte)" stroke-width="2"/>`
+      : vendu(l) ? `<circle cx="${X}" cy="${Y}" r="6" fill="var(--bleu)" stroke="var(--carte)" stroke-width="2"/>`
+      : `<circle cx="${X}" cy="${Y}" r="4" fill="var(--carte)" stroke="var(--neutre)" stroke-width="2"/>`) + '</g>';
   }
-  $('#maj').textContent = 'mis à jour ' + depuis(DATA.genere_le);
-  $('#site').innerHTML = '<option value="">Tous</option>'
-    + Object.entries(DATA.sites || {}).map(([s, n]) => `<option value="${esc(s)}">${esc(s)} (${n})</option>`).join('');
-  const sauve = lire();
-  for (const k of CHAMPS) if (sauve[k] !== undefined) $('#' + k).value = sauve[k];
-  for (const k of CASES) if (sauve[k] !== undefined) $('#' + k).checked = sauve[k];
-  [...CHAMPS.map(k => '#' + k), ...CASES.map(k => '#' + k)].forEach(s => {
-    $(s).addEventListener('input', rendre); $(s).addEventListener('change', rendre);
-  });
-  $('#liste').addEventListener('click', e => {
-    const b = e.target.closest('.fav'); if (!b) return;
-    e.preventDefault(); e.stopPropagation();
-    const id = b.dataset.id, l = ALL.find(x => x.id === id);
-    if (FAVS[id]) delete FAVS[id]; else FAVS[id] = l ? resume(l) : {id};
-    ecrirefavs(); rendre();
-  });
-  $('#chiphisto').onclick = async () => {
-    const c = $('#chiphisto'); const on = !c.classList.contains('on');
-    if (on && !HISTO) {
-      try { HISTO = Object.values((await (await fetch('historique.json?t=' + Date.now(), {cache:'no-store'})).json()).lots).filter(l => !exclu(l)); }
-      catch { alert('historique.json introuvable.'); return; }
-    }
-    c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); rendre();
-  };
-  $('#chipfav').onclick = () => { const c = $('#chipfav'); const on = !c.classList.contains('on'); c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); rendre(); };
-  $('#exportfav').onclick = () => {
-    const favoris = Object.values(FAVS).map(r => { const l = ALL.find(x => x.id === r.id); return l ? resume(l) : r; });
-    const blob = new Blob([JSON.stringify({version:1, exporte_le:new Date().toISOString(), favoris}, null, 1)], {type:'application/json'});
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'favoris.json'; a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  };
-  $('#importfav').onclick = () => $('#fichierfav').click();
-  $('#fichierfav').onchange = async e => {
-    const fichier = e.target.files[0]; e.target.value = ''; if (!fichier) return;
-    try {
-      const j = JSON.parse(await fichier.text());
-      const items = (Array.isArray(j) ? j : j.favoris || []).map(x => typeof x === 'string' ? {id:x} : x).filter(x => x && x.id);
-      if (!items.length) throw new Error('vide');
-      let ajoutes = 0;
-      for (const x of items) { if (!FAVS[x.id]) ajoutes++; const l = ALL.find(y => y.id === x.id); FAVS[x.id] = l ? resume(l) : {...FAVS[x.id], ...x}; }
-      ecrirefavs(); rendre();
-      alert(`${ajoutes} favori(s) ajouté(s), ${items.length - ajoutes} déjà présent(s).`);
-    } catch { alert('Fichier de favoris illisible.'); }
-  };
-  $('#reset').onclick = () => {
-    for (const k of CHAMPS) $('#' + k).value = k === 'tri' ? 'nouveaute' : k === 'ordre' ? 'auto' : '';
-    for (const k of CASES) $('#' + k).checked = k === 'inconnus';
-    rendre();
-  };
-  $('#pied').textContent = 'Frais estimés = barème du site (CGV) ou lu dans les conditions du lot, hors carte grise et transport. '
-    + 'Le prix est une estimation haute ou l’enchère courante : le prix final peut différer. Vérifie toujours la fiche.';
+  return `<svg viewBox="0 0 ${L} ${H}" role="img" aria-label="Prix de ${esc(m.nom)} selon le kilométrage, détaillé dans les tableaux ci-dessous" font-size="13" fill="var(--gris)">${fond}${zones}${s}</svg>`;
+}
+
+// ── En vente maintenant ─────────────────────────────────────────────────────
+const ecart = l => l.cout && l.valeur ? l.cout / l.valeur - 1 : null;
+const trierVente = v => {
+  const cle = {date:l => l.vente || '9', cout:l => l.cout ?? l.valeur ?? 1e9, km:l => l.km ?? 1e9}[F.tri] || (l => ecart(l) ?? (l.valeur ? 1 : 2));
+  return [...v].sort((a, b) => !!a.defaut - !!b.defaut || (cle(a) > cle(b) ? 1 : cle(a) < cle(b) ? -1 : 0));
+};
+
+// l.max = enchère qui amène au prix du marché ; on la limite au budget saisi, frais du site déduits
+function plafond(l) {
+  if (!F.budget) return l.max;
+  const [taux, mini, fixe] = l.bareme;
+  return Math.min(l.max, Math.max(0, Math.floor(Math.min(F.budget - fixe - mini, (F.budget - fixe) / (1 + taux)) / 100) * 100));
+}
+
+function carte(l) {
+  const e = ecart(l), faits = [l.annee, l.km != null && nb(l.km) + ' km', l.kwh && l.kwh + ' kWh', l.soh && 'batterie à ' + l.soh + ' %', l.autonomie && l.autonomie + ' km WLTP'].filter(Boolean);
+  const depart = l.prix ? {'mise à prix':'mise à prix', enchère:'enchère en cours', estimation:'estimation du vendeur'}[l.type] + ' ' + nb(l.prix) + ' €' : 'pas encore de prix';
+  return `<article class="voiture">${l.img ? `<img src="${esc(l.img)}" alt="" loading="lazy">` : '<div class="sansimg"></div>'}
+  <div><h3><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.titre)}</a></h3>
+   <div class="faits">${faits.join(' · ')}</div>
+   <div class="petit gris">${[l.vente && 'Vente ' + dateFr(l.vente), l.lieu, l.site === 'vpauto' ? 'VPauto' : l.site === 'alcopa' ? 'Alcopa' : 'Interenchères', depart].filter(Boolean).map(esc).join(' · ')}</div>
+   ${l.defaut ? `<div class="mal petit">⚠ Signalé : ${esc(l.defaut)}</div>` : ''}
+   ${e !== null && !l.defaut ? `<div class="petit">Prix final probable <b>${eur(l.cout)}</b>, <span class="${e < -.04 ? 'bien' : e > .04 ? 'mal' : ''}">${Math.abs(e) <= .04 ? 'au prix du marché' : e < 0 ? `${Math.round(-e * 100)} % sous sa valeur` : `${Math.round(e * 100)} % au-dessus de sa valeur`}</span></div>` : ''}</div>
+  <div class="plafond">${l.max && !l.defaut && plafond(l) < (l.prix ?? 0) ? `<b>${plafond(l) < l.max ? 'Au-dessus de ton budget' : 'Déjà trop cher'}</b><div class="petit gris">Vaut ~${eur(l.valeur)} tout compris, d’après ${l.n} ventes proches</div>`
+    : l.max && !l.defaut ? `<span class="petit gris">N’enchéris pas au-delà de</span><div class="prix">${nb(plafond(l))} €</div>${plafond(l) < l.max ? '<span class="petit gris bloc">limite de ton budget</span>' : ''}
+    <span class="petit gris">Vaut ~${eur(l.valeur)} tout compris, d’après ${l.n} ventes proches</span>`
+    : `<span class="petit gris">${l.km == null ? 'Kilométrage pas encore publié : reviens plus près de la vente.' : 'Pas assez de ventes comparables pour estimer sa valeur.'}</span>`}</div></article>`;
+}
+
+function vueVente() {
+  const v = trierVente(LOTS.filter(l => aVendre(l) && passe(l) && (!F.budget || (l.cout ?? l.valeur ?? 0) <= F.budget)));
+  const attente = v.filter(l => l.km == null).length;
+  return `<p class="gris">${v.length} voiture${v.length > 1 ? 's' : ''} correspond${v.length > 1 ? 'ent' : ''} à tes critères${attente ? `, dont ${attente} sans kilométrage pour l’instant (en bas de liste)` : ''}.</p>`
+    + (v.map(carte).join('') || `<div class="liste vide">Rien en ce moment. ${F.miens ? 'Décoche « Mes modèles » ou é' : 'É'}largis un critère pour voir d’autres voitures.</div>`);
+}
+
+// ── Page ────────────────────────────────────────────────────────────────────
+function rendre() {
+  $('#vue').innerHTML = onglet === 'marche' ? vueMarche() : vueVente();
+  $('#bulle').hidden = true;
+}
+function remplirForm() {
+  form.tri.innerHTML = Object.entries(TRIS[onglet]).map(([k, t]) => `<option value="${k}">${t}</option>`).join('');
+  if (!TRIS[onglet][F.tri]) F.tri = Object.keys(TRIS[onglet])[0];
+  for (const c of ['budget', 'km_max', 'annee_min', 'batterie_min', 'tri']) form[c].value = F[c] ?? '';
+  form.miens.checked = F.miens;
+}
+const sauver = () => { const {tri, ...f} = F; stock.ecrire('voiture.filtres', f); stock.ecrire('voiture.modeles', [...miens]); };
+const criteres = () => ({budget:R.budget, km_max:R.km_max, annee_min:R.annee_min, batterie_min:R.batterie_min, miens:false});
+
+form.addEventListener('submit', e => e.preventDefault());
+form.addEventListener('input', () => {
+  for (const c of ['budget', 'km_max', 'annee_min', 'batterie_min']) F[c] = parseFloat(form[c].value) || null;
+  F.tri = form.tri.value; F.miens = form.miens.checked; sauver(); rendre();
+});
+$('#raz').onclick = () => { F = criteres(); miens = new Set(R.modeles); remplirForm(); sauver(); rendre(); };
+for (const o of ['marche', 'vente']) $('#t-' + o).onclick = () => {
+  onglet = o; for (const p of ['marche', 'vente']) $('#t-' + p).setAttribute('aria-selected', p === o);
+  remplirForm(); rendre();
+};
+$('#vue').addEventListener('click', e => {
+  const rang = e.target.closest('.ligne'); if (!rang) return;
+  const m = rang.dataset.m;
+  if (e.target.closest('.etoile')) { miens.has(m) ? miens.delete(m) : miens.add(m); sauver(); } else ouvert = ouvert === m ? null : m;
   rendre();
-}
-// --- Nouvelle recherche : disponible seulement quand la page est servie par serve.py (python3 serve.py) ---
-// Sur le site public, le bouton parle au serveur qui tourne sur ton PC (python3 serve.py, démarré avec WSL).
-const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
-const API = LOCAL ? '' : 'http://localhost:8000/';
-async function api(chemin, opts){
-  try { return await fetch(API + chemin, {cache:'no-store', ...opts}); } catch { return null; }
-}
-const duree = ms => { const m = Math.floor(ms / 60000), s = Math.floor(ms / 1000) % 60; return m ? `${m} min ${s} s` : `${s} s`; };
+});
+$('#vue').addEventListener('pointerover', e => {
+  const p = e.target.closest('.pt'), b = $('#bulle'); if (!p) { b.hidden = true; return; }
+  const l = LOTS.find(x => x.id === p.dataset.id), q = p.getBoundingClientRect();
+  b.innerHTML = `<b>${eur(l.cout)}</b> ${vendu(l) ? 'vendu' : l.statut === 'à venir' ? 'probable' : 'estimé'}<br>${l.annee}, ${nb(l.km)} km${l.kwh ? `, ${l.kwh} kWh` : ''}${l.soh ? `, batterie ${l.soh} %` : ''}<br>${esc(l.titre.slice(0, 70))}`;
+  b.hidden = false;
+  b.style.left = Math.max(8, Math.min(innerWidth - b.offsetWidth - 8, q.x + q.width / 2 - b.offsetWidth / 2)) + 'px';
+  b.style.top = (q.y - b.offsetHeight > 4 ? q.y - b.offsetHeight : q.bottom) + 'px';
+});
+addEventListener('scroll', () => $('#bulle').hidden = true, {passive:true});
 
-async function suivre(debut){
-  const etat = $('#etat'); etat.hidden = false; etat.className = '';
-  const t0 = debut || Date.now();
-  for (;;) {
-    const r = await api('api/status');
-    if (!r || !r.ok) { etat.className = 'err'; etat.textContent = 'Le serveur local ne répond plus.'; $('#refresh').disabled = false; return; }
-    const s = await r.json();
-    const dernier = (s.log || []).slice(-1)[0] || '';
-    if (s.en_cours) {
-      etat.textContent = `Recherche en cours depuis ${duree(Date.now() - t0)}… ${dernier}`;
-    } else if (s.code === 0 || s.code === null) {
-      etat.textContent = 'Recherche terminée, mise à jour de la page…';
-      setTimeout(() => location.reload(), 1200); return;
-    } else {
-      etat.className = 'err';
-      etat.textContent = `La recherche a échoué (code ${s.code}). ${dernier}`;
-      $('#refresh').disabled = false; return;
-    }
-    await new Promise(ok => setTimeout(ok, 3000));
-  }
-}
-
-async function initRecherche(){
-  const btn = $('#refresh'); btn.hidden = false;           // toujours visible
-  const message = (txt, err) => { const e = $('#etat'); e.hidden = false; e.className = err ? 'err' : ''; e.textContent = txt; };
-  btn.onclick = async () => {
-    btn.disabled = true;
-    const p = await api('api/refresh', {method:'POST', headers:{'X-Veille':'1'}});
-    if (p && (p.ok || p.status === 409)) return suivre();
-    btn.disabled = false;
-    message(p ? 'Le serveur a refusé la demande.'
-              : 'Le serveur local ne répond pas. Il tourne sur le PC où est installé le scraper : lance « python3 serve.py » '
-                + '(il démarre normalement tout seul avec WSL), ou ouvre la page depuis ce PC.', true);
-  };
-  const r = await api('api/status');
-  if (r && r.ok && (await r.json()).en_cours) { btn.disabled = true; suivre(); }
-}
-charger();
-initRecherche();
+fetch('voitures.json', {cache:'no-cache'}).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
+  LOTS = d.lots; R = d.recherche;
+  F = {...criteres(), ...stock.lire('voiture.filtres', {})};
+  miens = new Set(stock.lire('voiture.modeles', R.modeles));
+  const vieux = (Date.now() - new Date(d.maj)) / 864e5;
+  $('#maj').innerHTML = `${nb(LOTS.filter(l => l.ref).length)} ventes analysées, dont ${nb(LOTS.filter(l => l.ref && vendu(l)).length)} au prix adjugé réel. Mis à jour le ${new Date(d.maj).toLocaleDateString('fr-FR', {day:'numeric', month:'long'})}`
+    + (vieux > 3 ? ` <b class="mal">(il y a ${Math.round(vieux)} jours, la collecte est peut-être en panne)</b>` : '');
+  remplirForm(); rendre();
+}).catch(() => { $('#maj').textContent = 'Données introuvables : lance « python3 veille.py ».'; });
 </script>
 </body>
 </html>

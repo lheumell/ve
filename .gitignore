@@ -1,11 +1,10 @@
-.venv/
-debug/
 __pycache__/
-ve_encheres_etat.json
-cron.log
+.venv/
+*.log
+*.tmp
 .publish.lock
-refresh.log
-serve.log
 telegram.json
+.alertes.json
+# restes de l’ancienne version
 .notifications.json
-favoris.json
+debug/

@@ -1,114 +1,50 @@
-# Veille VE — enchères
+# Ma prochaine voiture
 
-Scraper local + site statique publié sur GitHub Pages. Le scraper tourne chez toi
-(connexion résidentielle, pas de blocage), le site n'héberge que l'affichage.
+Combien coûte vraiment une voiture électrique aux enchères, et laquelle acheter ?
+Chaque matin, l'outil relève VPauto et Alcopa, note les prix adjugés et publie une page.
 
-```
-scraper.py       moteur : extraction, filtres, scoring (ne pas toucher au début)
-build_site.py    collecte → docs/lots.json (+ score et prix max conseillé)
-notify.py        alertes Telegram (nouveaux lots, favoris)
-publish.sh       build + commit + push
-docs/index.html  le site (filtres, tri, badges NOUVEAU, masquage de lots)
-docs/lots.json   les données, régénérées à chaque passage
-```
+**La page : https://lheumell.github.io/ve/**, ou en local : `python3 -m http.server -d docs`, puis http://localhost:8000
 
-## 1. Installation
+- **Prix par modèle** : prix moyen, fourchette, part des ventes dans ton budget. Clique sur un modèle pour le détail
+  (prix selon le kilométrage et l'année, meilleurs prix trouvés, annonces en cours).
+- **En vente maintenant** : les annonces qui correspondent à tes critères, avec leur valeur et l'enchère à ne pas dépasser.
 
-```bash
-cd ve-site
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-playwright install chromium        # seulement pour alcopa / interenchères / mercier
-python build_site.py --debug       # premier test
-```
+## Régler sa recherche
 
-## 2. Mise en ligne (GitHub Pages)
+Tout est dans `recherche.json` : budget tout compris, km, année, batterie, modèles suivis.
+Ces valeurs servent de départ à la page et décident des alertes Telegram.
+Les filtres et les ★ modifiés dans la page restent dans ton navigateur : ils ne changent pas les alertes.
+
+`recherche_active_le` fixe le début de la recherche. Avant cette date, Telegram envoie un résumé le lundi.
+À partir de cette date, il envoie au plus un message par jour : nouvelles voitures pour toi, ventes du jour et du lendemain.
+
+## Commandes
 
 ```bash
-git init && git add . && git commit -m "init"
-git remote add origin git@github.com:<toi>/ve-encheres.git
-git push -u origin main
+./publish.sh                     # collecte, publie, alerte (c'est ce que lance cron)
+python3 veille.py --sans-alerte  # collecte sans publier ni alerter
+python3 veille.py --hors-ligne   # recalcule tout, après une modification de modeles.py
 ```
 
-Puis dans le dépôt : **Settings → Pages → Source: Deploy from a branch →
-branch `main`, folder `/docs`**. Le site sort sur
-`https://<toi>.github.io/ve-encheres/`.
+Il faut seulement Python 3.9 ou plus, sans rien installer. Cron : `0 9 * * * cd /home/lheumell/my/ve-site && ./publish.sh >> cron.log 2>&1`
 
-Dépôt privé → GitHub Pages n'est pas disponible sur un compte gratuit.
-Dans ce cas, `vercel --prod` depuis `docs/` fait la même chose en privé.
+## Fichiers
 
-## 3. Mise à jour automatique
+| Fichier | Rôle |
+|---|---|
+| `recherche.json` | tes critères |
+| `veille.py` | collecte, calcul des prix, alertes |
+| `modeles.py` | reconnaissance des modèles (un modèle = une ligne) |
+| `docs/index.html` | la page |
+| `docs/voitures.json` | toutes les voitures vues depuis octobre 2026 |
+| `telegram.json` | `{"token": "...", "chat_id": "..."}`, facultatif, jamais publié |
 
-```bash
-crontab -e
-*/20 * * * * cd /home/lheumell/my/ve-site && ./publish.sh >> cron.log 2>&1
-```
+## D'où viennent les prix
 
-`publish.sh` ne commite que si `lots.json` a changé. La page se recharge toute
-seule toutes les 5 minutes et à chaque retour sur l'onglet.
+- **VPauto** publie le prix adjugé : c'est un prix réel.
+- **Alcopa** ne le publie pas. Il est estimé d'après la dernière enchère vue et l'écart habituel avec le prix final,
+  mesuré sur les voitures dont on connaît les deux. Si un modèle a au moins 3 prix réels, sa moyenne n'utilise qu'eux.
+- **Interenchères** n'est plus relevé : le site bloque les robots et reprend souvent les annonces des deux autres.
+  Son historique d'octobre à décembre 2026, avec 117 prix réels, est conservé.
 
-Pour plusieurs sites : `SITES=vpauto,alcopa,mercier ./publish.sh`
-
-## 4. Réglages
-
-Tout est en haut de `scraper.py` (`CONFIG`) : budget, km max, SoH min, garantie
-restante minimale, financement, frais par site. Les modèles ciblés sont dans
-`MODELES` (ajout d'un modèle = une ligne : motif, garantie, batterie, puissance DC).
-
-`build_site.py` ajoute le Nissan Ariya, le site Mercier et calcule le **prix max
-conseillé** par lot (enchère maximale pour rester sous le budget, frais de vente
-et carte grise compris).
-
-## 5. Favoris
-
-Sur chaque carte, **☆** met le lot en favori (gardé dans le navigateur). Le chip
-**★ Mes favoris** n'affiche que les favoris, filtres ignorés : un lot qui a dépassé
-ton budget reste visible, et un lot retiré du catalogue reste listé (grisé).
-**⬇ Exporter** télécharge `favoris.json` ; **⬆ Importer** le relit et fusionne
-(pour passer du téléphone au PC). Les ventes à moins de 7 jours ont un badge
-« AUJOURD'HUI / DEMAIN / dans X jours ».
-
-## 6. Alertes Telegram
-
-1. Crée un bot avec @BotFather, récupère le token, puis envoie un message au bot et lis ton `chat_id`
-   sur `https://api.telegram.org/bot<TOKEN>/getUpdates`.
-2. Crée `telegram.json` à la racine : `{"token": "...", "chat_id": "..."}` (ignoré par git).
-3. Dépose ton `favoris.json` exporté à la racine (ignoré par git).
-
-`publish.sh` lance `notify.py` après chaque collecte. Alertes, chacune envoyée une seule fois
-(état dans `.notifications.json`) : nouveau lot de score ≥ 55, rappel de vente d'un favori à
-J-3 / J-1 / jour J, variation de prix d'un favori > 200 €, favori retiré avant sa vente.
-Le premier lancement initialise l'état sans rien envoyer. Test : `python notify.py --dry-run`.
-
-Le score (0-100) pèse coût frais compris (50), km (15), année (10), SoH (15), batterie (10) ;
-`BUDGET` en haut de `build_site.py` règle le budget et le prix max conseillé.
-
-## 7. Prix d'adjudication (statistiques)
-
-Alcopa n'affiche pas le prix final, Interenchères si — mais seulement le jour de la vente (la page du
-lot renvoie 410 quelques jours après). `resultats.sh` tourne chaque jour à 16h45 (cron), ouvre les lots
-Interenchères vendus le jour même (`historique.json`) et y ajoute `vendu`, `prix_adjuge` (hors frais) et
-`adjuge_le`. Un lot sans résultat au passage de 16h45 (vente pas finie) n'est pas marqué : `./resultats.sh` relancé le soir même le complète.
-Test sans écriture : `python resultats.py --dry-run [--date AAAA-MM-JJ]`.
-
-## 8. Quand un site ne remonte rien
-
-```bash
-./publish.sh --debug --visible
-```
-Les pages brutes atterrissent dans `debug/`. L'extraction générique cherche les
-liens d'annonces et le JSON-LD ; si la structure du site change, c'est
-`cartes_generiques()` dans `scraper.py` qu'il faut ajuster.
-
-Pour Alcopa, Interenchères et Mercier, colle d'abord dans
-`CONFIG["sites"][...]["urls"]` l'URL de ta recherche filtrée sur l'électrique,
-copiée depuis ton navigateur.
-
-## Rappel
-
-Achat aux enchères = en l'état, sans essai, paiement comptant sous quelques jours.
-Le score trie, il ne remplace pas le rapport d'expertise ni le certificat SoH.
-# ve
-# ve
-# ve
-# ve
+La **valeur** d'une voiture est la médiane des ventes du même modèle, ramenées à son âge, son kilométrage et sa batterie.
